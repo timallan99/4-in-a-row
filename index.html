@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Two-Device Connection Test</title>
+
+  <!-- Firebase Configuration (merged for compat CDN) -->
+  <script>
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBAiiUkgf0uHLxMORCynZPmUcbtS2s97uU",
+      authDomain: "two-device-test.firebaseapp.com",
+      databaseURL: "https://two-device-test-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "two-device-test",
+      storageBucket: "two-device-test.firebasestorage.app",
+      messagingSenderId: "146103840498",
+      appId: "1:146103840498:web:a4a74a5d5b7169ad5aaa6b"
+    };
+  </script>
+
+  <!-- Firebase Compat SDK (no build tools required) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+
+  <!-- Lightweight QR Code Generator -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #162033;
+      --surface-alt: #1e293b;
+      --border: #475569;
+      --text: #f8fafc;
+      --text-muted: #cbd5e1;
+
+      --btn-host-bg: #1d4ed8;
+      --btn-host-hover: #2563eb;
+      --btn-join-bg: #0f766e;
+      --btn-join-hover: #0d9488;
+      --btn-neutral-bg: #1e293b;
+      --btn-neutral-hover: #334155;
+      --btn-danger-bg: #b91c1c;
+      --btn-danger-hover: #dc2626;
+
+      --turn-active-bg: #15803d;
+      --turn-active-border: #4ade80;
+      --turn-active-btn: #16a34a;
+      --turn-active-btn-hover: #22c55e;
+
+      --turn-wait-bg: #1e293b;
+      --turn-wait-border: #64748b;
+
+      --focus: #facc15;
+      --error-bg: #7f1d1d;
+      --error-border: #f87171;
+      --info-bg: #1e3a8a;
+      --info-border: #60a5fa;
+    }
+
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #e2e8f0;
+      --border: #334155;
+      --text: #0f172a;
+      --text-muted: #334155;
+
+      --btn-host-bg: #1d4ed8;
+      --btn-host-hover: #1e40af;
+      --btn-join-bg: #0f766e;
+      --btn-join-hover: #115e59;
+      --btn-neutral-bg: #ffffff;
+      --btn-neutral-hover: #e2e8f0;
+      --btn-danger-bg: #b91c1c;
+      --btn-danger-hover: #991b1b;
+
+      --turn-active-bg: #166534;
+      --turn-active-border: #14532d;
+      --turn-active-btn: #15803d;
+      --turn-active-btn-hover: #166534;
+
+      --turn-wait-bg: #e2e8f0;
+      --turn-wait-border: #475569;
+
+      --focus: #d97706;
+      --error-bg: #fee2e2;
+      --error-border: #b91c1c;
+      --info-bg: #dbeafe;
+      --info-border: #1d4ed8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      border-radius: 16px;
+      border: 3px solid var(--border);
+      transition: transform 0.08s ease, background-color 0.12s ease, opacity 0.12s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    button:focus-visible {
+      outline: 5px solid var(--focus);
+      outline-offset: 4px;
+      z-index: 10;
+    }
+
+    button:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    /* Top Bar */
+    .topbar {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 16px;
+      background: var(--surface);
+      border-bottom: 2px solid var(--border);
+      min-height: 58px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .app-title {
+      font-size: clamp(1rem, 2.4vw, 1.25rem);
+      font-weight: 800;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      border: 2px solid var(--border);
+      background: var(--surface-alt);
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+
+    .status-dot.online { background: #22c55e; }
+    .status-dot.offline { background: #ef4444; }
+    .status-dot.warn { background: #f59e0b; }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .small-btn {
+      min-height: 44px;
+      padding: 8px 14px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      background: var(--btn-neutral-bg);
+      color: var(--text);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .small-btn:hover:not(:disabled) {
+      background: var(--btn-neutral-hover);
+    }
+
+    .small-btn.danger {
+      background: var(--btn-danger-bg);
+      color: #ffffff;
+      border-color: #f87171;
+    }
+
+    .small-btn.danger:hover:not(:disabled) {
+      background: var(--btn-danger-hover);
+    }
+
+    /* Inline Message Bar (replaces alert/confirm) */
+    .message-bar {
+      flex: 0 0 auto;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: clamp(0.95rem, 2vw, 1.1rem);
+      border-bottom: 2px solid var(--border);
+    }
+
+    .message-bar.show {
+      display: flex;
+    }
+
+    .message-bar.error {
+      background: var(--error-bg);
+      border-color: var(--error-border);
+    }
+
+    .message-bar.info {
+      background: var(--info-bg);
+      border-color: var(--info-border);
+    }
+
+    .message-dismiss {
+      min-height: 40px;
+      padding: 4px 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      background: rgba(0, 0, 0, 0.25);
+      color: inherit;
+      border: 2px solid currentColor;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+
+    /* Main Content Stage */
+    main {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: clamp(12px, 2.5vmin, 24px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .screen {
+      display: none;
+      flex: 1 1 auto;
+      min-height: 0;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* ==================== SCREEN 1: LOBBY ==================== */
+    .lobby-wrap {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: clamp(16px, 3vmin, 28px);
+    }
+
+    .lobby-subtitle {
+      text-align: center;
+      font-size: clamp(1.1rem, 2.6vw, 1.5rem);
+      font-weight: 700;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .lobby-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(16px, 3vmin, 28px);
+      width: 100%;
+    }
+
+    .lobby-btn {
+      min-height: 120px;
+      height: clamp(135px, 26dvh, 220px);
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 16px;
+      color: #ffffff;
+      border-width: 4px;
+    }
+
+    .lobby-btn .btn-main-label {
+      font-size: clamp(1.8rem, 4.8vw, 2.8rem);
+      font-weight: 900;
+      letter-spacing: 0.02em;
+    }
+
+    .lobby-btn .btn-sub-label {
+      font-size: clamp(0.95rem, 2vw, 1.15rem);
+      font-weight: 600;
+      opacity: 0.92;
+    }
+
+    .lobby-btn.host {
+      background: var(--btn-host-bg);
+      border-color: #93c5fd;
+    }
+
+    .lobby-btn.host:hover:not(:disabled) {
+      background: var(--btn-host-hover);
+    }
+
+    .lobby-btn.join {
+      background: var(--btn-join-bg);
+      border-color: #5eead4;
+    }
+
+    .lobby-btn.join:hover:not(:disabled) {
+      background: var(--btn-join-hover);
+    }
+
+    @media (min-width: 720px) and (min-height: 480px) {
+      .lobby-buttons {
+        flex-direction: row;
+      }
+      .lobby-btn {
+        flex: 1 1 0;
+        height: clamp(180px, 38dvh, 280px);
+      }
+    }
+
+    /* ==================== SCREEN 2: HOST WAITING ==================== */
+    .host-layout {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: clamp(10px, 2dvh, 20px);
+    }
+
+    .host-content {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(12px, 2.5vmin, 28px);
+    }
+
+    .code-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: var(--surface);
+      border: 3px solid var(--border);
+      border-radius: 20px;
+      padding: clamp(12px, 2.5vmin, 24px) clamp(20px, 4vw, 40px);
+    }
+
+    .code-label {
+      font-size: clamp(1rem, 2.2vw, 1.3rem);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .room-code-big {
+      font-size: clamp(3.2rem, 11vmin, 6.5rem);
+      font-weight: 900;
+      letter-spacing: 0.18em;
+      padding-left: 0.18em;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .waiting-note {
+      margin-top: 8px;
+      font-size: clamp(0.95rem, 2vw, 1.2rem);
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .qr-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .qr-box {
+      background: #ffffff;
+      padding: 12px;
+      border-radius: 16px;
+      border: 3px solid var(--border);
+      width: clamp(148px, 30vmin, 236px);
+      height: clamp(148px, 30vmin, 236px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-box img,
+    .qr-box canvas {
+      width: 100% !important;
+      height: 100% !important;
+      display: block;
+      image-rendering: pixelated;
+    }
+
+    .qr-caption {
+      font-size: clamp(0.9rem, 1.8vw, 1.05rem);
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .corner-footer {
+      flex: 0 0 auto;
+      width: 100%;
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+    }
+
+    .back-btn {
+      min-height: 54px;
+      padding: 10px 22px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      background: var(--btn-neutral-bg);
+      color: var(--text);
+    }
+
+    .back-btn:hover:not(:disabled) {
+      background: var(--btn-neutral-hover);
+    }
+
+    @media (min-width: 720px) and (orientation: landscape) {
+      .host-content {
+        flex-direction: row;
+        justify-content: space-evenly;
+      }
+    }
+
+    /* ==================== SCREEN 3: JOIN KEYPAD ==================== */
+    .join-layout {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(10px, 2dvh, 18px);
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .join-header {
+      flex: 0 0 auto;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .join-title {
+      margin: 0;
+      font-size: clamp(1.15rem, 2.8vw, 1.6rem);
+      font-weight: 800;
+    }
+
+    .digit-display {
+      flex: 0 0 auto;
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: clamp(8px, 2vw, 14px);
+    }
+
+    .digit-slot {
+      height: clamp(58px, 11dvh, 88px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface);
+      border: 3px solid var(--border);
+      border-radius: 14px;
+      font-size: clamp(2rem, 6vmin, 3.2rem);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .digit-slot.filled {
+      border-color: #38bdf8;
+    }
+
+    .keypad {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      gap: clamp(8px, 1.8vmin, 14px);
+    }
+
+    .key-btn {
+      width: 100%;
+      height: 100%;
+      min-height: 54px;
+      font-size: clamp(1.5rem, 4.5vmin, 2.4rem);
+      font-weight: 900;
+      background: var(--btn-neutral-bg);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+    }
+
+    .key-btn:hover:not(:disabled) {
+      background: var(--btn-neutral-hover);
+    }
+
+    .key-btn.delete {
+      font-size: clamp(1.05rem, 3vmin, 1.5rem);
+      background: var(--btn-danger-bg);
+      color: #ffffff;
+      border-color: #f87171;
+    }
+
+    .key-btn.delete:hover:not(:disabled) {
+      background: var(--btn-danger-hover);
+    }
+
+    .key-btn.submit {
+      font-size: clamp(1.1rem, 3vmin, 1.6rem);
+      background: var(--btn-join-bg);
+      color: #ffffff;
+      border-color: #5eead4;
+    }
+
+    .key-btn.submit:hover:not(:disabled) {
+      background: var(--btn-join-hover);
+    }
+
+    /* ==================== SCREEN 4: ACTIVE TEST SCREEN ==================== */
+    .game-layout {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(14px, 2.8dvh, 26px);
+    }
+
+    .turn-banner {
+      flex: 1 1 0;
+      min-height: 110px;
+      border-radius: 24px;
+      border: 5px solid var(--turn-wait-border);
+      background: var(--turn-wait-bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px 20px;
+      transition: background-color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .turn-banner.my-turn {
+      background: var(--turn-active-bg);
+      border-color: var(--turn-active-border);
+      color: #ffffff;
+    }
+
+    .turn-banner-main {
+      font-size: clamp(1.9rem, 6.2vw, 4.2rem);
+      font-weight: 950;
+      line-height: 1.08;
+      letter-spacing: 0.02em;
+    }
+
+    .turn-banner-sub {
+      margin-top: 8px;
+      font-size: clamp(1rem, 2.2vw, 1.35rem);
+      font-weight: 700;
+      opacity: 0.92;
+    }
+
+    .pass-turn-btn {
+      flex: 1.25 1 0;
+      min-height: 130px;
+      width: 100%;
+      border-radius: 24px;
+      border-width: 5px;
+      font-size: clamp(2rem, 6.5vw, 4rem);
+      font-weight: 950;
+      letter-spacing: 0.04em;
+      background: var(--turn-active-btn);
+      border-color: #86efac;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pass-turn-btn:hover:not(:disabled) {
+      background: var(--turn-active-btn-hover);
+    }
+
+    .pass-turn-btn:disabled {
+      background: var(--surface-alt);
+      border-color: var(--border);
+      color: var(--text-muted);
+      opacity: 0.55;
+    }
+
+    .game-meta {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: clamp(0.95rem, 2vw, 1.1rem);
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 class="app-title">Two-Device Test</h1>
+        <div class="status-pill" id="conn-pill" aria-live="polite">
+          <span class="status-dot" id="conn-dot" aria-hidden="true"></span>
+          <span id="conn-text">Starting...</span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button type="button" class="small-btn" id="theme-btn" aria-label="Switch light or dark mode">
+          Light Mode
+        </button>
+        <button type="button" class="small-btn danger" id="leave-btn" hidden>
+          Leave Room
+        </button>
+      </div>
+    </header>
+
+    <!-- Non-blocking Inline Banner (no window.alert/confirm) -->
+    <div class="message-bar" id="message-bar" role="alert" aria-live="assertive">
+      <span id="message-text"></span>
+      <button type="button" class="message-dismiss" id="message-dismiss" aria-label="Dismiss message">OK</button>
+    </div>
+
+    <main>
+      <!-- SCREEN 1: LOBBY -->
+      <section class="screen active" id="screen-lobby" aria-label="Game Lobby">
+        <div class="lobby-wrap">
+          <p class="lobby-subtitle">Choose how this device will connect</p>
+          <div class="lobby-buttons">
+            <button type="button" class="lobby-btn host" id="btn-host">
+              <span class="btn-main-label">Host Game</span>
+              <span class="btn-sub-label">Player 1 &middot; Creates room code &amp; QR</span>
+            </button>
+            <button type="button" class="lobby-btn join" id="btn-join">
+              <span class="btn-main-label">Join Game</span>
+              <span class="btn-sub-label">Player 2 &middot; Enter 4-digit code</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 2: HOST WAITING -->
+      <section class="screen" id="screen-host" aria-label="Host Waiting Screen">
+        <div class="host-layout">
+          <div class="host-content">
+            <div class="code-panel">
+              <div class="code-label">Room Code</div>
+              <div class="room-code-big" id="host-room-code" aria-live="polite">----</div>
+              <div class="waiting-note" id="host-waiting-note">Waiting for Player 2 to join...</div>
+            </div>
+
+            <div class="qr-panel">
+              <div class="qr-box" id="qr-container" aria-label="QR code to join room"></div>
+              <div class="qr-caption" id="qr-caption">Scan with tablet camera to join</div>
+            </div>
+          </div>
+
+          <div class="corner-footer">
+            <button type="button" class="back-btn" id="btn-host-cancel">&larr; Back to Lobby</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 3: JOIN KEYPAD -->
+      <section class="screen" id="screen-join" aria-label="Join Room Keypad">
+        <div class="join-layout">
+          <div class="join-header">
+            <h2 class="join-title">Enter 4-Digit Room Code</h2>
+            <button type="button" class="back-btn" id="btn-join-back">&larr; Back</button>
+          </div>
+
+          <!-- Visual digit readout (not an <input>, so no OS keyboard appears) -->
+          <div class="digit-display" id="digit-display" role="status" aria-live="polite" aria-label="Entered room code">
+            <div class="digit-slot" data-slot="0">&ndash;</div>
+            <div class="digit-slot" data-slot="1">&ndash;</div>
+            <div class="digit-slot" data-slot="2">&ndash;</div>
+            <div class="digit-slot" data-slot="3">&ndash;</div>
+          </div>
+
+          <div class="keypad" id="keypad" role="group" aria-label="Numeric keypad">
+            <button type="button" class="key-btn" data-digit="1">1</button>
+            <button type="button" class="key-btn" data-digit="2">2</button>
+            <button type="button" class="key-btn" data-digit="3">3</button>
+            <button type="button" class="key-btn" data-digit="4">4</button>
+            <button type="button" class="key-btn" data-digit="5">5</button>
+            <button type="button" class="key-btn" data-digit="6">6</button>
+            <button type="button" class="key-btn" data-digit="7">7</button>
+            <button type="button" class="key-btn" data-digit="8">8</button>
+            <button type="button" class="key-btn" data-digit="9">9</button>
+            <button type="button" class="key-btn delete" id="key-delete" aria-label="Delete last digit">Delete</button>
+            <button type="button" class="key-btn" data-digit="0">0</button>
+            <button type="button" class="key-btn submit" id="key-join" disabled>Join</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 4: ACTIVE CONNECTION TEST -->
+      <section class="screen" id="screen-game" aria-label="Turn Connection Test">
+        <div class="game-layout">
+          <div class="turn-banner" id="turn-banner" role="status" aria-live="assertive">
+            <div class="turn-banner-main" id="turn-banner-main">WAIT FOR PARTNER</div>
+            <div class="turn-banner-sub" id="turn-banner-sub">Syncing...</div>
+          </div>
+
+          <button type="button" class="pass-turn-btn" id="btn-pass-turn" disabled>
+            PASS TURN
+          </button>
+
+          <div class="game-meta">
+            <span id="meta-room">Room: ----</span>
+            <span id="meta-role">Role: Player -</span>
+            <span id="meta-count">Passes: 0</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ==================== STATE ==================== */
+      let db = null;
+      let firebaseReady = false;
+      let activeScreen = "lobby";
+      let enteredCode = "";
+      let activeRoomCode = null;
+      let activePlayerRole = null; // 1 = Host, 2 = Guest
+      let currentRoomRef = null;
+      let lastKnownTurn = null;
+      let leaveConfirmTimer = null;
+      let isBusy = false;
+
+      /* ==================== ELEMENTS ==================== */
+      const screens = {
+        lobby: document.getElementById("screen-lobby"),
+        host: document.getElementById("screen-host"),
+        join: document.getElementById("screen-join"),
+        game: document.getElementById("screen-game")
+      };
+
+      const connDot = document.getElementById("conn-dot");
+      const connText = document.getElementById("conn-text");
+      const themeBtn = document.getElementById("theme-btn");
+      const leaveBtn = document.getElementById("leave-btn");
+
+      const messageBar = document.getElementById("message-bar");
+      const messageText = document.getElementById("message-text");
+      const messageDismiss = document.getElementById("message-dismiss");
+
+      const btnHost = document.getElementById("btn-host");
+      const btnJoin = document.getElementById("btn-join");
+
+      const hostRoomCodeEl = document.getElementById("host-room-code");
+      const hostWaitingNote = document.getElementById("host-waiting-note");
+      const qrContainer = document.getElementById("qr-container");
+      const qrCaption = document.getElementById("qr-caption");
+      const btnHostCancel = document.getElementById("btn-host-cancel");
+
+      const btnJoinBack = document.getElementById("btn-join-back");
+      const digitSlots = Array.from(document.querySelectorAll(".digit-slot"));
+      const keypad = document.getElementById("keypad");
+      const keyDelete = document.getElementById("key-delete");
+      const keyJoin = document.getElementById("key-join");
+
+      const turnBanner = document.getElementById("turn-banner");
+      const turnBannerMain = document.getElementById("turn-banner-main");
+      const turnBannerSub = document.getElementById("turn-banner-sub");
+      const btnPassTurn = document.getElementById("btn-pass-turn");
+      const metaRoom = document.getElementById("meta-room");
+      const metaRole = document.getElementById("meta-role");
+      const metaCount = document.getElementById("meta-count");
+
+      /* ==================== THEME TOGGLE ==================== */
+      function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        themeBtn.textContent = theme === "dark" ? "Light Mode" : "Dark Mode";
+        try {
+          localStorage.setItem("connTestTheme", theme);
+        } catch (_) {}
+      }
+
+      try {
+        const savedTheme = localStorage.getItem("connTestTheme");
+        if (savedTheme === "light" || savedTheme === "dark") {
+          applyTheme(savedTheme);
+        }
+      } catch (_) {}
+
+      themeBtn.addEventListener("click", () => {
+        const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        applyTheme(next);
+      });
+
+      /* ==================== SUBTLE AUDIO CUE ==================== */
+      let audioCtx = null;
+      function playTurnCue(isMyTurn) {
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          if (!audioCtx) audioCtx = new AudioContextClass();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          const now = audioCtx.currentTime;
+
+          if (isMyTurn) {
+            osc.frequency.setValueAtTime(523.25, now); // C5
+            osc.frequency.setValueAtTime(659.25, now + 0.09); // E5
+          } else {
+            osc.frequency.setValueAtTime(392.0, now); // G4
+          }
+
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.23);
+        } catch (_) {}
+      }
+
+      /* ==================== MESSAGES & SCREENS ==================== */
+      function showMessage(text, type = "info") {
+        messageText.textContent = text;
+        messageBar.className = "message-bar show " + type;
+      }
+
+      function clearMessage() {
+        messageBar.className = "message-bar";
+        messageText.textContent = "";
+      }
+
+      messageDismiss.addEventListener("click", clearMessage);
+
+      function setConnectionStatus(state, label) {
+        connDot.className = "status-dot " + state;
+        connText.textContent = label;
+      }
+
+      function showScreen(name) {
+        activeScreen = name;
+        Object.entries(screens).forEach(([key, el]) => {
+          el.classList.toggle("active", key === name);
+        });
+        leaveBtn.hidden = name !== "game";
+        resetLeaveButton();
+
+        // Move focus predictably for keyboard/switch users
+        requestAnimationFrame(() => {
+          if (name === "lobby") btnHost.focus({ preventScroll: true });
+          else if (name === "host") btnHostCancel.focus({ preventScroll: true });
+          else if (name === "join") {
+            const firstKey = keypad.querySelector('[data-digit="1"]');
+            if (firstKey) firstKey.focus({ preventScroll: true });
+          } else if (name === "game" && !btnPassTurn.disabled) {
+            btnPassTurn.focus({ preventScroll: true });
+          }
+        });
+      }
+
+      /* ==================== SESSION STORAGE ==================== */
+      function saveSession(roomCode, playerRole) {
+        activeRoomCode = String(roomCode);
+        activePlayerRole = Number(playerRole);
+        try {
+          sessionStorage.setItem("roomCode", activeRoomCode);
+          sessionStorage.setItem("playerRole", String(activePlayerRole));
+        } catch (_) {}
+      }
+
+      function clearSession() {
+        activeRoomCode = null;
+        activePlayerRole = null;
+        lastKnownTurn = null;
+        try {
+          sessionStorage.removeItem("roomCode");
+          sessionStorage.removeItem("playerRole");
+        } catch (_) {}
+      }
+
+      function detachRoomListener() {
+        if (currentRoomRef) {
+          currentRoomRef.off();
+          currentRoomRef = null;
+        }
+      }
+
+      function stripRoomQueryParam() {
+        try {
+          const url = new URL(window.location.href);
+          if (url.searchParams.has("room")) {
+            url.searchParams.delete("room");
+            window.history.replaceState({}, "", url.toString());
+          }
+        } catch (_) {}
+      }
+
+      /* ==================== FIREBASE INIT ==================== */
+      function isConfigPlaceholder() {
+        if (typeof FIREBASE_CONFIG !== "object" || !FIREBASE_CONFIG) return true;
+        const apiKey = String(FIREBASE_CONFIG.apiKey || "");
+        const dbUrl = String(FIREBASE_CONFIG.databaseURL || "");
+        return (
+          !apiKey ||
+          !dbUrl ||
+          apiKey.includes("PASTE_") ||
+          dbUrl.includes("PASTE_")
+        );
+      }
+
+      function initFirebase() {
+        if (isConfigPlaceholder()) {
+          setConnectionStatus("warn", "Config Needed");
+          showMessage(
+            "Paste your Firebase config keys at the top of index.html before testing.",
+            "error"
+          );
+          btnHost.disabled = true;
+          btnJoin.disabled = true;
+          return false;
+        }
+
+        if (typeof firebase === "undefined") {
+          setConnectionStatus("offline", "SDK Blocked");
+          showMessage(
+            "Could not load Firebase scripts. Check internet access or network firewall.",
+            "error"
+          );
+          btnHost.disabled = true;
+          btnJoin.disabled = true;
+          return false;
+        }
+
+        try {
+          if (!firebase.apps.length) {
+            firebase.initializeApp(FIREBASE_CONFIG);
+          }
+          db = firebase.database();
+          firebaseReady = true;
+
+          // Live connection indicator
+          db.ref(".info/connected").on("value", (snap) => {
+            if (snap.val() === true) {
+              setConnectionStatus("online", "Connected");
+            } else {
+              setConnectionStatus("offline", "Reconnecting...");
+            }
+          });
+
+          // Ensure iPad/mobile tabs snap back online when returning from background
+          document.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === "visible" && db) {
+              try {
+                db.goOnline();
+              } catch (_) {}
+              if (activeRoomCode && activePlayerRole && currentRoomRef) {
+                currentRoomRef.once("value").then((snap) => {
+                  if (snap.exists()) handleRoomUpdate(snap.val());
+                }).catch(() => {});
+              }
+            }
+          });
+
+          return true;
+        } catch (err) {
+          setConnectionStatus("offline", "Init Error");
+          showMessage("Firebase setup error: " + (err.message || "Check your config keys."), "error");
+          btnHost.disabled = true;
+          btnJoin.disabled = true;
+          return false;
+        }
+      }
+
+      /* ==================== QR CODE ==================== */
+      function buildJoinUrl(roomCode) {
+        const base = window.location.href.split("?")[0].split("#")[0];
+        return base + "?room=" + encodeURIComponent(roomCode);
+      }
+
+      function renderQrCode(roomCode) {
+        const joinUrl = buildJoinUrl(roomCode);
+        qrContainer.innerHTML = "";
+
+        if (typeof QRCode !== "undefined") {
+          new QRCode(qrContainer, {
+            text: joinUrl,
+            width: 256,
+            height: 256,
+            colorDark: "#000000",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.M
+          });
+          qrCaption.textContent = "Scan with tablet camera to join room " + roomCode;
+        } else {
+          qrContainer.textContent = "QR unavailable offline";
+          qrContainer.style.color = "#0f172a";
+          qrContainer.style.fontWeight = "700";
+          qrContainer.style.textAlign = "center";
+          qrCaption.textContent = "Open Join Game on the tablet and enter " + roomCode;
+        }
+      }
+
+      /* ==================== ROOM SUBSCRIPTION ==================== */
+      function subscribeToRoom(roomCode, playerRole) {
+        detachRoomListener();
+        saveSession(roomCode, playerRole);
+        lastKnownTurn = null;
+
+        currentRoomRef = db.ref("rooms/" + roomCode);
+        currentRoomRef.on(
+          "value",
+          (snap) => {
+            if (!snap.exists()) {
+              detachRoomListener();
+              clearSession();
+              showScreen("lobby");
+              showMessage("Room " + roomCode + " is no longer active.", "info");
+              return;
+            }
+            handleRoomUpdate(snap.val());
+          },
+          (err) => {
+            showMessage("Database read error: " + (err.message || "Check Firebase rules."), "error");
+          }
+        );
+      }
+
+      function handleRoomUpdate(data) {
+        if (!data || !activeRoomCode || !activePlayerRole) return;
+
+        // If host is still waiting for Player 2
+        if (!data.guestJoined) {
+          if (activePlayerRole === 1) {
+            hostRoomCodeEl.textContent = activeRoomCode;
+            hostWaitingNote.textContent = "Waiting for Player 2 to join...";
+            if (activeScreen !== "host") {
+              renderQrCode(activeRoomCode);
+              showScreen("host");
+            }
+          }
+          return;
+        }
+
+        // Both devices joined -> show test screen
+        if (activeScreen !== "game") {
+          clearMessage();
+          showScreen("game");
+        }
+
+        const currentTurn = Number(data.turn) === 2 ? 2 : 1;
+        const isMyTurn = currentTurn === activePlayerRole;
+        const passCount = Number(data.turnCount) || 0;
+
+        metaRoom.textContent = "Room: " + activeRoomCode;
+        metaRole.textContent = "You are Player " + activePlayerRole;
+        metaCount.textContent = "Passes: " + passCount;
+
+        if (isMyTurn) {
+          turnBanner.classList.add("my-turn");
+          turnBannerMain.textContent = "YOUR TURN (PLAYER " + activePlayerRole + ")";
+          turnBannerSub.textContent = "Press PASS TURN to send control to Player " + (activePlayerRole === 1 ? "2" : "1");
+          btnPassTurn.disabled = false;
+          btnPassTurn.setAttribute("aria-disabled", "false");
+        } else {
+          turnBanner.classList.remove("my-turn");
+          turnBannerMain.textContent = "WAIT FOR PARTNER";
+          turnBannerSub.textContent = "Player " + currentTurn + " is taking their turn";
+          btnPassTurn.disabled = true;
+          btnPassTurn.setAttribute("aria-disabled", "true");
+        }
+
+        if (lastKnownTurn !== null && lastKnownTurn !== currentTurn) {
+          playTurnCue(isMyTurn);
+          if (isMyTurn) {
+            btnPassTurn.focus({ preventScroll: true });
+          }
+        }
+        lastKnownTurn = currentTurn;
+      }
+
+      /* ==================== HOST FLOW ==================== */
+      function generateFourDigitCode() {
+        return String(Math.floor(1000 + Math.random() * 9000));
+      }
+
+      async function createHostRoom() {
+        if (!firebaseReady || isBusy) return;
+        isBusy = true;
+        clearMessage();
+        btnHost.disabled = true;
+
+        try {
+          let chosenCode = null;
+          const twoHoursMs = 2 * 60 * 60 * 1000;
+
+          for (let attempt = 0; attempt < 8; attempt++) {
+            const candidate = generateFourDigitCode();
+            const snap = await db.ref("rooms/" + candidate).once("value");
+            if (!snap.exists()) {
+              chosenCode = candidate;
+              break;
+            }
+            const existing = snap.val();
+            if (!existing || !existing.lastUpdated || Date.now() - existing.lastUpdated > twoHoursMs) {
+              chosenCode = candidate;
+              break;
+            }
+          }
+
+          if (!chosenCode) {
+            chosenCode = generateFourDigitCode();
+          }
+
+          const now = Date.now();
+          await db.ref("rooms/" + chosenCode).set({
+            createdAt: now,
+            lastUpdated: now,
+            hostJoined: true,
+            guestJoined: false,
+            turn: 1,
+            turnCount: 0
+          });
+
+          hostRoomCodeEl.textContent = chosenCode;
+          renderQrCode(chosenCode);
+          showScreen("host");
+          subscribeToRoom(chosenCode, 1);
+        } catch (err) {
+          showMessage("Could not create room: " + (err.message || "Check Firebase rules."), "error");
+        } finally {
+          btnHost.disabled = false;
+          isBusy = false;
+        }
+      }
+
+      btnHost.addEventListener("click", createHostRoom);
+
+      btnHostCancel.addEventListener("click", async () => {
+        const roomToRemove = activeRoomCode;
+        detachRoomListener();
+        clearSession();
+        showScreen("lobby");
+        clearMessage();
+        if (db && roomToRemove) {
+          try {
+            await db.ref("rooms/" + roomToRemove).remove();
+          } catch (_) {}
+        }
+      });
+
+      /* ==================== JOIN FLOW & KEYPAD ==================== */
+      function updateKeypadDisplay() {
+        digitSlots.forEach((slot, idx) => {
+          const char = enteredCode[idx] || "";
+          slot.textContent = char || "\u2013";
+          slot.classList.toggle("filled", Boolean(char));
+        });
+        keyJoin.disabled = enteredCode.length !== 4;
+        keyDelete.disabled = enteredCode.length === 0;
+      }
+
+      function resetKeypad() {
+        enteredCode = "";
+        updateKeypadDisplay();
+      }
+
+      btnJoin.addEventListener("click", () => {
+        clearMessage();
+        resetKeypad();
+        showScreen("join");
+      });
+
+      btnJoinBack.addEventListener("click", () => {
+        clearMessage();
+        resetKeypad();
+        showScreen("lobby");
+      });
+
+      keypad.addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn || btn.disabled) return;
+
+        if (btn.dataset.digit !== undefined) {
+          if (enteredCode.length < 4) {
+            enteredCode += btn.dataset.digit;
+            updateKeypadDisplay();
+          }
+        } else if (btn.id === "key-delete") {
+          enteredCode = enteredCode.slice(0, -1);
+          updateKeypadDisplay();
+        } else if (btn.id === "key-join") {
+          joinRoomByCode(enteredCode);
+        }
+      });
+
+      // Physical keyboard support on Join screen (without double-firing focused buttons)
+      document.addEventListener("keydown", (e) => {
+        if (activeScreen !== "join") return;
+        if (e.key >= "0" && e.key <= "9") {
+          e.preventDefault();
+          if (enteredCode.length < 4) {
+            enteredCode += e.key;
+            updateKeypadDisplay();
+          }
+        } else if (e.key === "Backspace") {
+          e.preventDefault();
+          enteredCode = enteredCode.slice(0, -1);
+          updateKeypadDisplay();
+        } else if (e.key === "Enter" && document.activeElement.tagName !== "BUTTON") {
+          if (enteredCode.length === 4) {
+            e.preventDefault();
+            joinRoomByCode(enteredCode);
+          }
+        }
+      });
+
+      async function joinRoomByCode(code, isAutoFromQr = false) {
+        if (!firebaseReady || isBusy) return;
+        const cleanCode = String(code || "").replace(/\D/g, "");
+        if (cleanCode.length !== 4) {
+          showMessage("Please enter a 4-digit room code.", "error");
+          return;
+        }
+
+        isBusy = true;
+        clearMessage();
+        keyJoin.disabled = true;
+
+        try {
+          const roomRef = db.ref("rooms/" + cleanCode);
+          const snap = await roomRef.once("value");
+
+          if (!snap.exists()) {
+            showMessage("Room " + cleanCode + " was not found. Check the code and try again.", "error");
+            if (isAutoFromQr) {
+              stripRoomQueryParam();
+              showScreen("join");
+            }
+            return;
+          }
+
+          await roomRef.update({
+            guestJoined: true,
+            lastUpdated: Date.now()
+          });
+
+          stripRoomQueryParam();
+          subscribeToRoom(cleanCode, 2);
+        } catch (err) {
+          showMessage("Could not join room: " + (err.message || "Check connection."), "error");
+        } finally {
+          isBusy = false;
+          updateKeypadDisplay();
+        }
+      }
+
+      /* ==================== PASS TURN ==================== */
+      btnPassTurn.addEventListener("click", async () => {
+        if (!currentRoomRef || !activePlayerRole || btnPassTurn.disabled) return;
+        btnPassTurn.disabled = true;
+
+        try {
+          await currentRoomRef.transaction((current) => {
+            if (!current) return current;
+            if (Number(current.turn) !== activePlayerRole) return; // Abort if not our turn
+            current.turn = activePlayerRole === 1 ? 2 : 1;
+            current.turnCount = (Number(current.turnCount) || 0) + 1;
+            current.lastUpdated = Date.now();
+            return current;
+          });
+        } catch (err) {
+          showMessage("Could not pass turn: " + (err.message || "Try again."), "error");
+          btnPassTurn.disabled = false;
+        }
+      });
+
+      /* ==================== SAFE TWO-TAP LEAVE ROOM ==================== */
+      function resetLeaveButton() {
+        if (leaveConfirmTimer) {
+          clearTimeout(leaveConfirmTimer);
+          leaveConfirmTimer = null;
+        }
+        leaveBtn.dataset.confirm = "false";
+        leaveBtn.textContent = "Leave Room";
+      }
+
+      leaveBtn.addEventListener("click", () => {
+        if (leaveBtn.dataset.confirm !== "true") {
+          leaveBtn.dataset.confirm = "true";
+          leaveBtn.textContent = "Confirm Leave?";
+          leaveConfirmTimer = setTimeout(resetLeaveButton, 4000);
+          return;
+        }
+        resetLeaveButton();
+        detachRoomListener();
+        clearSession();
+        clearMessage();
+        showScreen("lobby");
+      });
+
+      /* ==================== AUTO-REJOIN / QR LINK BOOT ==================== */
+      async function boot() {
+        updateKeypadDisplay();
+        if (!initFirebase()) return;
+
+        let urlRoom = null;
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const candidate = params.get("room");
+          if (candidate && /^\d{4}$/.test(candidate)) {
+            urlRoom = candidate;
+          }
+        } catch (_) {}
+
+        let savedRoom = null;
+        let savedRole = null;
+        try {
+          savedRoom = sessionStorage.getItem("roomCode");
+          savedRole = sessionStorage.getItem("playerRole");
+        } catch (_) {}
+
+        // Case 1: Arrived via QR code (?room=XXXX)
+        if (urlRoom) {
+          // If this tab already owns that exact room, keep its role
+          if (savedRoom === urlRoom && (savedRole === "1" || savedRole === "2")) {
+            stripRoomQueryParam();
+            await attemptAutoRejoin(savedRoom, Number(savedRole));
+          } else {
+            await joinRoomByCode(urlRoom, true);
+          }
+          return;
+        }
+
+        // Case 2: Returning to tab with active sessionStorage
+        if (savedRoom && /^\d{4}$/.test(savedRoom) && (savedRole === "1" || savedRole === "2")) {
+          await attemptAutoRejoin(savedRoom, Number(savedRole));
+          return;
+        }
+
+        showScreen("lobby");
+      }
+
+      async function attemptAutoRejoin(roomCode, playerRole) {
+        try {
+          const snap = await db.ref("rooms/" + roomCode).once("value");
+          if (!snap.exists()) {
+            clearSession();
+            showScreen("lobby");
+            showMessage("Previous room " + roomCode + " has ended.", "info");
+            return;
+          }
+          subscribeToRoom(roomCode, playerRole);
+        } catch (err) {
+          clearSession();
+          showScreen("lobby");
+          showMessage("Could not rejoin room " + roomCode + ".", "error");
+        }
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>
