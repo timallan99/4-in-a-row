@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Two-Device Connection Test</title>
+  <title>Two-Device Connect 4</title>
 
   <!-- Firebase Configuration (merged for compat CDN) -->
   <script>
@@ -43,13 +43,28 @@
       --btn-danger-bg: #b91c1c;
       --btn-danger-hover: #dc2626;
 
-      --turn-active-bg: #15803d;
-      --turn-active-border: #4ade80;
-      --turn-active-btn: #16a34a;
-      --turn-active-btn-hover: #22c55e;
+      /* Connect 4 palette */
+      --board-bg: #1e40af;
+      --board-border: #60a5fa;
+      --slot-empty: #0b1120;
+      --slot-ring: #172554;
 
-      --turn-wait-bg: #1e293b;
-      --turn-wait-border: #64748b;
+      --p1-color: #ef4444;
+      --p1-dark: #991b1b;
+      --p1-light: #fca5a5;
+      --p1-banner-bg: #991b1b;
+      --p1-banner-border: #f87171;
+
+      --p2-color: #facc15;
+      --p2-dark: #a16207;
+      --p2-light: #fef08a;
+      --p2-banner-bg: #a16207;
+      --p2-banner-border: #fde047;
+
+      --win-banner-bg: #15803d;
+      --win-banner-border: #4ade80;
+      --wait-banner-bg: #1e293b;
+      --wait-banner-border: #64748b;
 
       --focus: #facc15;
       --error-bg: #7f1d1d;
@@ -75,13 +90,20 @@
       --btn-danger-bg: #b91c1c;
       --btn-danger-hover: #991b1b;
 
-      --turn-active-bg: #166534;
-      --turn-active-border: #14532d;
-      --turn-active-btn: #15803d;
-      --turn-active-btn-hover: #166534;
+      --board-bg: #1d4ed8;
+      --board-border: #1e3a8a;
+      --slot-empty: #f1f5f9;
+      --slot-ring: #1e3a8a;
 
-      --turn-wait-bg: #e2e8f0;
-      --turn-wait-border: #475569;
+      --p1-banner-bg: #b91c1c;
+      --p1-banner-border: #7f1d1d;
+      --p2-banner-bg: #ca8a04;
+      --p2-banner-border: #713f12;
+
+      --win-banner-bg: #166534;
+      --win-banner-border: #14532d;
+      --wait-banner-bg: #e2e8f0;
+      --wait-banner-border: #475569;
 
       --focus: #d97706;
       --error-bg: #fee2e2;
@@ -112,23 +134,23 @@
       cursor: pointer;
       touch-action: manipulation;
       user-select: none;
-      border-radius: 16px;
+      border-radius: 14px;
       border: 3px solid var(--border);
-      transition: transform 0.08s ease, background-color 0.12s ease, opacity 0.12s ease;
+      transition: transform 0.08s ease, background-color 0.12s ease, border-color 0.12s ease, opacity 0.12s ease;
     }
 
     button:active:not(:disabled) {
-      transform: scale(0.98);
+      transform: scale(0.97);
     }
 
     button:focus-visible {
       outline: 5px solid var(--focus);
-      outline-offset: 4px;
+      outline-offset: 3px;
       z-index: 10;
     }
 
     button:disabled {
-      opacity: 0.42;
+      opacity: 0.38;
       cursor: not-allowed;
     }
 
@@ -140,29 +162,29 @@
       overflow: hidden;
     }
 
-    /* Top Bar */
+    /* ==================== TOP BAR ==================== */
     .topbar {
       flex: 0 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 10px 16px;
+      gap: 8px;
+      padding: 8px 12px;
       background: var(--surface);
       border-bottom: 2px solid var(--border);
-      min-height: 58px;
+      min-height: 54px;
     }
 
     .topbar-left {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       min-width: 0;
     }
 
     .app-title {
-      font-size: clamp(1rem, 2.4vw, 1.25rem);
-      font-weight: 800;
+      font-size: clamp(0.95rem, 2.2vw, 1.2rem);
+      font-weight: 900;
       margin: 0;
       white-space: nowrap;
       overflow: hidden;
@@ -173,9 +195,9 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 5px 10px;
+      padding: 4px 10px;
       border-radius: 999px;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 700;
       border: 2px solid var(--border);
       background: var(--surface-alt);
@@ -183,10 +205,11 @@
     }
 
     .status-dot {
-      width: 10px;
-      height: 10px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
       background: #94a3b8;
+      flex-shrink: 0;
     }
 
     .status-dot.online { background: #22c55e; }
@@ -196,19 +219,20 @@
     .topbar-right {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-shrink: 0;
     }
 
     .small-btn {
-      min-height: 44px;
-      padding: 8px 14px;
-      font-size: 0.95rem;
+      min-height: 40px;
+      padding: 6px 12px;
+      font-size: clamp(0.82rem, 1.6vw, 0.92rem);
       font-weight: 700;
       background: var(--btn-neutral-bg);
       color: var(--text);
       border: 2px solid var(--border);
-      border-radius: 12px;
+      border-radius: 10px;
+      white-space: nowrap;
     }
 
     .small-btn:hover:not(:disabled) {
@@ -225,16 +249,16 @@
       background: var(--btn-danger-hover);
     }
 
-    /* Inline Message Bar (replaces alert/confirm) */
+    /* ==================== INLINE MESSAGE BAR ==================== */
     .message-bar {
       flex: 0 0 auto;
       display: none;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 10px 16px;
+      padding: 8px 14px;
       font-weight: 700;
-      font-size: clamp(0.95rem, 2vw, 1.1rem);
+      font-size: clamp(0.9rem, 1.9vw, 1.05rem);
       border-bottom: 2px solid var(--border);
     }
 
@@ -253,9 +277,9 @@
     }
 
     .message-dismiss {
-      min-height: 40px;
+      min-height: 36px;
       padding: 4px 12px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 700;
       background: rgba(0, 0, 0, 0.25);
       color: inherit;
@@ -264,14 +288,14 @@
       flex-shrink: 0;
     }
 
-    /* Main Content Stage */
+    /* ==================== MAIN STAGE ==================== */
     main {
       flex: 1 1 auto;
       min-height: 0;
       width: 100%;
-      max-width: 1100px;
+      max-width: 1120px;
       margin: 0 auto;
-      padding: clamp(12px, 2.5vmin, 24px);
+      padding: clamp(8px, 1.8vmin, 18px);
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -302,7 +326,7 @@
     .lobby-subtitle {
       text-align: center;
       font-size: clamp(1.1rem, 2.6vw, 1.5rem);
-      font-weight: 700;
+      font-weight: 800;
       color: var(--text-muted);
       margin: 0;
     }
@@ -326,6 +350,7 @@
       padding: 16px;
       color: #ffffff;
       border-width: 4px;
+      border-radius: 18px;
     }
 
     .lobby-btn .btn-main-label {
@@ -594,88 +619,380 @@
       background: var(--btn-join-hover);
     }
 
-    /* ==================== SCREEN 4: ACTIVE TEST SCREEN ==================== */
+    /* ==================== SCREEN 4: CONNECT 4 GAME ==================== */
     .game-layout {
       flex: 1 1 auto;
       min-height: 0;
       display: flex;
       flex-direction: column;
-      gap: clamp(14px, 2.8dvh, 26px);
+      gap: clamp(8px, 1.5dvh, 14px);
+      overflow: hidden;
     }
 
+    /* Turn / Result Banner */
     .turn-banner {
-      flex: 1 1 0;
-      min-height: 110px;
-      border-radius: 24px;
-      border: 5px solid var(--turn-wait-border);
-      background: var(--turn-wait-bg);
+      flex: 0 0 auto;
       display: flex;
-      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 16px 20px;
+      justify-content: space-between;
+      gap: 12px;
+      padding: clamp(8px, 1.4dvh, 14px) clamp(14px, 2.5vw, 22px);
+      border-radius: 18px;
+      border: 4px solid var(--wait-banner-border);
+      background: var(--wait-banner-bg);
+      min-height: clamp(58px, 9dvh, 84px);
       transition: background-color 0.18s ease, border-color 0.18s ease;
     }
 
-    .turn-banner.my-turn {
-      background: var(--turn-active-bg);
-      border-color: var(--turn-active-border);
-      color: #ffffff;
+    .turn-banner-content {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .turn-disc-badge {
+      width: clamp(32px, 5vmin, 46px);
+      height: clamp(32px, 5vmin, 46px);
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 3px solid rgba(255, 255, 255, 0.75);
+      box-shadow: inset 0 3px 6px rgba(255, 255, 255, 0.35), inset 0 -4px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    .turn-disc-badge.p1 {
+      background: var(--p1-color);
+    }
+
+    .turn-disc-badge.p2 {
+      background: var(--p2-color);
+      border-color: rgba(15, 23, 42, 0.5);
+    }
+
+    .turn-disc-badge.draw {
+      background: linear-gradient(135deg, var(--p1-color) 50%, var(--p2-color) 50%);
+    }
+
+    .turn-text-wrap {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
     }
 
     .turn-banner-main {
-      font-size: clamp(1.9rem, 6.2vw, 4.2rem);
+      font-size: clamp(1.15rem, 3.2vw, 2.05rem);
       font-weight: 950;
-      line-height: 1.08;
+      line-height: 1.1;
       letter-spacing: 0.02em;
     }
 
     .turn-banner-sub {
-      margin-top: 8px;
-      font-size: clamp(1rem, 2.2vw, 1.35rem);
+      font-size: clamp(0.82rem, 1.7vw, 1.02rem);
       font-weight: 700;
       opacity: 0.92;
+      margin-top: 2px;
     }
 
-    .pass-turn-btn {
-      flex: 1.25 1 0;
-      min-height: 130px;
-      width: 100%;
-      border-radius: 24px;
-      border-width: 5px;
-      font-size: clamp(2rem, 6.5vw, 4rem);
-      font-weight: 950;
-      letter-spacing: 0.04em;
-      background: var(--turn-active-btn);
-      border-color: #86efac;
+    .turn-banner.active-p1 {
+      background: var(--p1-banner-bg);
+      border-color: var(--p1-banner-border);
       color: #ffffff;
+    }
+
+    .turn-banner.active-p2 {
+      background: var(--p2-banner-bg);
+      border-color: var(--p2-banner-border);
+      color: #ffffff;
+    }
+
+    .turn-banner.win-state {
+      background: var(--win-banner-bg);
+      border-color: var(--win-banner-border);
+      color: #ffffff;
+    }
+
+    .play-again-btn {
+      flex: 0 0 auto;
+      min-height: 52px;
+      padding: 10px clamp(16px, 3vw, 28px);
+      font-size: clamp(1rem, 2.2vw, 1.35rem);
+      font-weight: 900;
+      background: #ffffff;
+      color: #0f172a;
+      border: 3px solid #0f172a;
+      border-radius: 14px;
+      white-space: nowrap;
+    }
+
+    .play-again-btn:hover:not(:disabled) {
+      background: #fef08a;
+    }
+
+    /* Board Stage (auto-sized via ResizeObserver so nothing ever scrolls) */
+    .board-stage {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
+      overflow: hidden;
     }
 
-    .pass-turn-btn:hover:not(:disabled) {
-      background: var(--turn-active-btn-hover);
+    .board-unit {
+      --cell: 68px;
+      --gap: 8px;
+      --pad: 12px;
+      --drop-h: 56px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
     }
 
-    .pass-turn-btn:disabled {
-      background: var(--surface-alt);
-      border-color: var(--border);
-      color: var(--text-muted);
-      opacity: 0.55;
+    /* 7 Oversized Column Drop Buttons */
+    .col-controls {
+      display: grid;
+      grid-template-columns: repeat(7, var(--cell));
+      gap: var(--gap);
+      padding: 0 var(--pad);
     }
 
+    .col-btn {
+      width: var(--cell);
+      height: var(--drop-h);
+      min-height: 44px;
+      padding: 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      background: var(--surface);
+      color: var(--text);
+      border: 3px solid var(--border);
+      border-radius: 14px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .col-btn .col-num {
+      font-size: clamp(0.95rem, calc(var(--cell) * 0.28), 1.35rem);
+    }
+
+    .col-btn .col-arrow {
+      font-size: clamp(0.85rem, calc(var(--cell) * 0.25), 1.2rem);
+      opacity: 0.88;
+    }
+
+    .col-btn.can-drop-p1:hover:not(:disabled),
+    .col-btn.can-drop-p1:focus-visible:not(:disabled),
+    .col-btn.can-drop-p1.is-hovered:not(:disabled) {
+      background: var(--p1-color);
+      border-color: var(--p1-light);
+      color: #ffffff;
+      transform: translateY(2px);
+    }
+
+    .col-btn.can-drop-p2:hover:not(:disabled),
+    .col-btn.can-drop-p2:focus-visible:not(:disabled),
+    .col-btn.can-drop-p2.is-hovered:not(:disabled) {
+      background: var(--p2-color);
+      border-color: var(--p2-dark);
+      color: #0f172a;
+      transform: translateY(2px);
+    }
+
+    /* Connect 4 Board Frame */
+    .c4-board {
+      display: grid;
+      grid-template-columns: repeat(7, var(--cell));
+      grid-template-rows: repeat(6, var(--cell));
+      gap: var(--gap);
+      padding: var(--pad);
+      background: var(--board-bg);
+      border: 4px solid var(--board-border);
+      border-radius: 22px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.38), inset 0 2px 0 rgba(255, 255, 255, 0.2);
+      position: relative;
+    }
+
+    .c4-cell {
+      width: var(--cell);
+      height: var(--cell);
+      border-radius: 50%;
+      background: var(--slot-empty);
+      box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.55), 0 0 0 2px var(--slot-ring);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: default;
+    }
+
+    .c4-board.my-turn .c4-cell.col-open {
+      cursor: pointer;
+    }
+
+    /* Preview ghost disc showing exact landing slot */
+    .c4-cell.preview-p1::before,
+    .c4-cell.preview-p2::before {
+      content: "";
+      position: absolute;
+      inset: 8%;
+      border-radius: 50%;
+      border: 4px dashed rgba(255, 255, 255, 0.85);
+      pointer-events: none;
+    }
+
+    .c4-cell.preview-p1::before {
+      background: rgba(239, 68, 68, 0.38);
+      border-color: var(--p1-light);
+    }
+
+    .c4-cell.preview-p2::before {
+      background: rgba(250, 204, 21, 0.38);
+      border-color: var(--p2-color);
+    }
+
+    /* Discs */
+    .disc {
+      width: 92%;
+      height: 92%;
+      border-radius: 50%;
+      position: relative;
+      pointer-events: none;
+    }
+
+    .disc.p1 {
+      background: radial-gradient(circle at 32% 30%, #f87171 0%, var(--p1-color) 48%, var(--p1-dark) 100%);
+      box-shadow: inset 0 3px 5px rgba(255, 255, 255, 0.38), inset 0 -4px 6px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Distinct inner ridge for Red (solid ring) */
+    .disc.p1::after {
+      content: "";
+      position: absolute;
+      inset: 19%;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .disc.p2 {
+      background: radial-gradient(circle at 32% 30%, #fef08a 0%, var(--p2-color) 52%, var(--p2-dark) 100%);
+      box-shadow: inset 0 3px 5px rgba(255, 255, 255, 0.6), inset 0 -4px 6px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Distinct inner ridge for Yellow (double/solid center dot for colour-vision contrast) */
+    .disc.p2::after {
+      content: "";
+      position: absolute;
+      inset: 28%;
+      border-radius: 50%;
+      background: rgba(161, 98, 7, 0.25);
+      border: 3px solid rgba(113, 63, 18, 0.42);
+    }
+
+    /* Last played marker */
+    .c4-cell.last-move .disc {
+      outline: 3px solid #ffffff;
+      outline-offset: -5px;
+    }
+
+    /* Winning 4 pulse */
+    .c4-cell.win-cell {
+      box-shadow: 0 0 0 4px #ffffff, 0 0 18px 4px #4ade80;
+      z-index: 2;
+    }
+
+    .c4-cell.win-cell .disc {
+      animation: winPulse 0.85s ease-in-out infinite alternate;
+    }
+
+    @keyframes winPulse {
+      from {
+        transform: scale(0.95);
+        filter: brightness(1);
+      }
+      to {
+        transform: scale(1.06);
+        filter: brightness(1.22);
+      }
+    }
+
+    /* Disc drop animation */
+    .disc.dropping {
+      animation: discDrop var(--drop-dur, 280ms) cubic-bezier(0.22, 0.86, 0.38, 1) forwards;
+    }
+
+    @keyframes discDrop {
+      0% {
+        transform: translateY(var(--drop-start, -240px));
+      }
+      84% {
+        transform: translateY(0);
+      }
+      92% {
+        transform: translateY(-7px);
+      }
+      100% {
+        transform: translateY(0);
+      }
+    }
+
+    /* Game Meta Footer */
     .game-meta {
       flex: 0 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 10px;
-      font-size: clamp(0.95rem, 2vw, 1.1rem);
-      font-weight: 700;
+      gap: 8px 14px;
+      padding: 4px 4px 0;
+      font-size: clamp(0.85rem, 1.8vw, 1.02rem);
+      font-weight: 800;
       color: var(--text-muted);
+    }
+
+    .score-strip {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .score-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      color: var(--text);
+    }
+
+    .mini-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .mini-dot.p1 { background: var(--p1-color); }
+    .mini-dot.p2 { background: var(--p2-color); border: 1px solid #854d0e; }
+
+    @media (max-width: 520px) {
+      .app-title {
+        display: none;
+      }
+      .turn-banner {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .play-again-btn {
+        width: 100%;
+      }
     }
   </style>
 </head>
@@ -684,7 +1001,7 @@
     <!-- Top Bar -->
     <header class="topbar">
       <div class="topbar-left">
-        <h1 class="app-title">Two-Device Test</h1>
+        <h1 class="app-title">Connect 4</h1>
         <div class="status-pill" id="conn-pill" aria-live="polite">
           <span class="status-dot" id="conn-dot" aria-hidden="true"></span>
           <span id="conn-text">Starting...</span>
@@ -692,6 +1009,9 @@
       </div>
 
       <div class="topbar-right">
+        <button type="button" class="small-btn" id="sound-btn" aria-label="Toggle sound effects">
+          Sound: On
+        </button>
         <button type="button" class="small-btn" id="theme-btn" aria-label="Switch light or dark mode">
           Light Mode
         </button>
@@ -711,15 +1031,15 @@
       <!-- SCREEN 1: LOBBY -->
       <section class="screen active" id="screen-lobby" aria-label="Game Lobby">
         <div class="lobby-wrap">
-          <p class="lobby-subtitle">Choose how this device will connect</p>
+          <p class="lobby-subtitle">Two-Device Connect 4 &mdash; Choose how this device will connect</p>
           <div class="lobby-buttons">
             <button type="button" class="lobby-btn host" id="btn-host">
               <span class="btn-main-label">Host Game</span>
-              <span class="btn-sub-label">Player 1 &middot; Creates room code &amp; QR</span>
+              <span class="btn-sub-label">Player 1 (Red) &middot; Creates room code &amp; QR</span>
             </button>
             <button type="button" class="lobby-btn join" id="btn-join">
               <span class="btn-main-label">Join Game</span>
-              <span class="btn-sub-label">Player 2 &middot; Enter 4-digit code</span>
+              <span class="btn-sub-label">Player 2 (Yellow) &middot; Enter 4-digit code</span>
             </button>
           </div>
         </div>
@@ -780,22 +1100,38 @@
         </div>
       </section>
 
-      <!-- SCREEN 4: ACTIVE CONNECTION TEST -->
-      <section class="screen" id="screen-game" aria-label="Turn Connection Test">
+      <!-- SCREEN 4: CONNECT 4 GAME -->
+      <section class="screen" id="screen-game" aria-label="Connect 4 Game">
         <div class="game-layout">
           <div class="turn-banner" id="turn-banner" role="status" aria-live="assertive">
-            <div class="turn-banner-main" id="turn-banner-main">WAIT FOR PARTNER</div>
-            <div class="turn-banner-sub" id="turn-banner-sub">Syncing...</div>
+            <div class="turn-banner-content">
+              <div class="turn-disc-badge p1" id="turn-disc-badge" aria-hidden="true"></div>
+              <div class="turn-text-wrap">
+                <div class="turn-banner-main" id="turn-banner-main">WAIT FOR PARTNER</div>
+                <div class="turn-banner-sub" id="turn-banner-sub">Syncing game...</div>
+              </div>
+            </div>
+            <button type="button" class="play-again-btn" id="btn-play-again" hidden>
+              Play Again
+            </button>
           </div>
 
-          <button type="button" class="pass-turn-btn" id="btn-pass-turn" disabled>
-            PASS TURN
-          </button>
+          <div class="board-stage" id="board-stage">
+            <div class="board-unit" id="board-unit">
+              <!-- 7 Column Drop Buttons (the only board controls in Tab order) -->
+              <div class="col-controls" id="col-controls" role="group" aria-label="Choose a column to drop your disc"></div>
+              <!-- 7 x 6 Visual Board Grid -->
+              <div class="c4-board" id="c4-board" aria-label="Connect 4 board"></div>
+            </div>
+          </div>
 
           <div class="game-meta">
             <span id="meta-room">Room: ----</span>
-            <span id="meta-role">Role: Player -</span>
-            <span id="meta-count">Passes: 0</span>
+            <div class="score-strip" aria-label="Match Score">
+              <span class="score-chip"><span class="mini-dot p1" aria-hidden="true"></span>Red: <strong id="score-p1">0</strong></span>
+              <span class="score-chip"><span class="mini-dot p2" aria-hidden="true"></span>Yellow: <strong id="score-p2">0</strong></span>
+            </div>
+            <span id="meta-role">You: Player -</span>
           </div>
         </div>
       </section>
@@ -806,17 +1142,27 @@
     (function () {
       "use strict";
 
+      /* ==================== CONSTANTS ==================== */
+      const ROWS = 6;
+      const COLS = 7;
+      const EMPTY_BOARD = "0".repeat(ROWS * COLS);
+
       /* ==================== STATE ==================== */
       let db = null;
       let firebaseReady = false;
       let activeScreen = "lobby";
       let enteredCode = "";
       let activeRoomCode = null;
-      let activePlayerRole = null; // 1 = Host, 2 = Guest
+      let activePlayerRole = null; // 1 = Host (Red), 2 = Guest (Yellow)
       let currentRoomRef = null;
-      let lastKnownTurn = null;
+      let latestRoomData = null;
+      let lastRenderedMoveCount = -1;
+      let lastRenderedWinner = 0;
+      let hoveredCol = null;
       let leaveConfirmTimer = null;
       let isBusy = false;
+      let isDropping = false;
+      let soundEnabled = true;
 
       /* ==================== ELEMENTS ==================== */
       const screens = {
@@ -828,6 +1174,7 @@
 
       const connDot = document.getElementById("conn-dot");
       const connText = document.getElementById("conn-text");
+      const soundBtn = document.getElementById("sound-btn");
       const themeBtn = document.getElementById("theme-btn");
       const leaveBtn = document.getElementById("leave-btn");
 
@@ -851,27 +1198,46 @@
       const keyJoin = document.getElementById("key-join");
 
       const turnBanner = document.getElementById("turn-banner");
+      const turnDiscBadge = document.getElementById("turn-disc-badge");
       const turnBannerMain = document.getElementById("turn-banner-main");
       const turnBannerSub = document.getElementById("turn-banner-sub");
-      const btnPassTurn = document.getElementById("btn-pass-turn");
+      const btnPlayAgain = document.getElementById("btn-play-again");
+
+      const boardStage = document.getElementById("board-stage");
+      const boardUnit = document.getElementById("board-unit");
+      const colControlsEl = document.getElementById("col-controls");
+      const boardEl = document.getElementById("c4-board");
+
       const metaRoom = document.getElementById("meta-room");
       const metaRole = document.getElementById("meta-role");
-      const metaCount = document.getElementById("meta-count");
+      const scoreP1El = document.getElementById("score-p1");
+      const scoreP2El = document.getElementById("score-p2");
 
-      /* ==================== THEME TOGGLE ==================== */
+      const colButtons = [];
+      const cellEls = [];
+
+      /* ==================== THEME & SOUND PREFS ==================== */
       function applyTheme(theme) {
         document.documentElement.setAttribute("data-theme", theme);
         themeBtn.textContent = theme === "dark" ? "Light Mode" : "Dark Mode";
         try {
-          localStorage.setItem("connTestTheme", theme);
+          localStorage.setItem("c4Theme", theme);
+        } catch (_) {}
+      }
+
+      function applySoundPref(enabled) {
+        soundEnabled = Boolean(enabled);
+        soundBtn.textContent = soundEnabled ? "Sound: On" : "Sound: Off";
+        try {
+          localStorage.setItem("c4Sound", soundEnabled ? "on" : "off");
         } catch (_) {}
       }
 
       try {
-        const savedTheme = localStorage.getItem("connTestTheme");
-        if (savedTheme === "light" || savedTheme === "dark") {
-          applyTheme(savedTheme);
-        }
+        const savedTheme = localStorage.getItem("c4Theme");
+        if (savedTheme === "light" || savedTheme === "dark") applyTheme(savedTheme);
+        const savedSound = localStorage.getItem("c4Sound");
+        if (savedSound === "off") applySoundPref(false);
       } catch (_) {}
 
       themeBtn.addEventListener("click", () => {
@@ -879,35 +1245,266 @@
         applyTheme(next);
       });
 
-      /* ==================== SUBTLE AUDIO CUE ==================== */
+      soundBtn.addEventListener("click", () => {
+        applySoundPref(!soundEnabled);
+      });
+
+      /* ==================== SYNTHESIZED WEB AUDIO ==================== */
       let audioCtx = null;
-      function playTurnCue(isMyTurn) {
+      function getAudioContext() {
+        if (!soundEnabled) return null;
         try {
           const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-          if (!AudioContextClass) return;
+          if (!AudioContextClass) return null;
           if (!audioCtx) audioCtx = new AudioContextClass();
           if (audioCtx.state === "suspended") audioCtx.resume();
+          return audioCtx;
+        } catch (_) {
+          return null;
+        }
+      }
 
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
+      function playDropSound(isMine) {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(isMine ? 340 : 280, now);
+        osc.frequency.exponentialRampToValueAtTime(115, now + 0.09);
+
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.12);
+      }
+
+      function playWinSound(didIWin) {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const notes = didIWin ? [523.25, 659.25, 783.99, 1046.5] : [440, 392, 349.23];
+
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
           osc.type = "sine";
-          const now = audioCtx.currentTime;
-
-          if (isMyTurn) {
-            osc.frequency.setValueAtTime(523.25, now); // C5
-            osc.frequency.setValueAtTime(659.25, now + 0.09); // E5
-          } else {
-            osc.frequency.setValueAtTime(392.0, now); // G4
-          }
-
-          gain.gain.setValueAtTime(0.08, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-
+          const start = now + idx * 0.11;
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.11, start);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.24);
           osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now);
-          osc.stop(now + 0.23);
-        } catch (_) {}
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + 0.26);
+        });
+      }
+
+      function playDrawSound() {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        [392, 392].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          const start = now + idx * 0.15;
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.09, start);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.18);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + 0.2);
+        });
+      }
+
+      /* ==================== BUILD BOARD DOM ==================== */
+      function buildBoardDOM() {
+        colControlsEl.innerHTML = "";
+        boardEl.innerHTML = "";
+        colButtons.length = 0;
+        cellEls.length = 0;
+
+        for (let c = 0; c < COLS; c++) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "col-btn";
+          btn.dataset.col = String(c);
+          btn.setAttribute("aria-label", "Drop disc in column " + (c + 1));
+          btn.innerHTML = '<span class="col-num">' + (c + 1) + '</span><span class="col-arrow" aria-hidden="true">&#9660;</span>';
+
+          btn.addEventListener("click", () => attemptDrop(c));
+          btn.addEventListener("mouseenter", () => setHoveredCol(c));
+          btn.addEventListener("mouseleave", () => clearHoveredCol(c));
+          btn.addEventListener("focus", () => setHoveredCol(c));
+          btn.addEventListener("blur", () => clearHoveredCol(c));
+
+          colControlsEl.appendChild(btn);
+          colButtons.push(btn);
+        }
+
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const cell = document.createElement("div");
+            cell.className = "c4-cell";
+            cell.dataset.row = String(r);
+            cell.dataset.col = String(c);
+            cell.setAttribute("aria-hidden", "true");
+
+            cell.addEventListener("click", () => attemptDrop(c));
+            cell.addEventListener("mouseenter", () => setHoveredCol(c));
+            cell.addEventListener("mouseleave", () => clearHoveredCol(c));
+
+            boardEl.appendChild(cell);
+            cellEls.push(cell);
+          }
+        }
+      }
+
+      /* ==================== RESPONSIVE AUTO-FIT (100DVH NO SCROLL) ==================== */
+      function fitBoardToStage() {
+        const w = boardStage.clientWidth;
+        const h = boardStage.clientHeight;
+        if (w < 40 || h < 40) return;
+
+        // Solve exact cell size so 7x6 board + column drop buttons always fit inside stage
+        let cell = Math.floor(Math.min((w - 16) / 8.15, (h - 20) / 8.0));
+        cell = Math.max(28, Math.min(cell, 108));
+
+        let gap = Math.max(4, Math.min(Math.round(cell * 0.12), 11));
+        let pad = Math.max(7, Math.min(Math.round(cell * 0.18), 16));
+        let dropH = Math.max(44, Math.min(Math.round(cell * 0.82), 68));
+
+        // Guard against tight heights when dropH hits its 44px minimum
+        let totalH = dropH + 8 + ROWS * cell + (ROWS - 1) * gap + 2 * pad + 8;
+        while (totalH > h && cell > 24) {
+          cell -= 1;
+          gap = Math.max(4, Math.min(Math.round(cell * 0.12), 11));
+          pad = Math.max(6, Math.min(Math.round(cell * 0.18), 16));
+          dropH = Math.max(42, Math.min(Math.round(cell * 0.8), 68));
+          totalH = dropH + 8 + ROWS * cell + (ROWS - 1) * gap + 2 * pad + 8;
+        }
+
+        let totalW = COLS * cell + (COLS - 1) * gap + 2 * pad + 8;
+        while (totalW > w && cell > 24) {
+          cell -= 1;
+          gap = Math.max(4, Math.min(Math.round(cell * 0.12), 11));
+          pad = Math.max(6, Math.min(Math.round(cell * 0.18), 16));
+          totalW = COLS * cell + (COLS - 1) * gap + 2 * pad + 8;
+        }
+
+        boardUnit.style.setProperty("--cell", cell + "px");
+        boardUnit.style.setProperty("--gap", gap + "px");
+        boardUnit.style.setProperty("--pad", pad + "px");
+        boardUnit.style.setProperty("--drop-h", dropH + "px");
+      }
+
+      if (typeof ResizeObserver !== "undefined") {
+        const ro = new ResizeObserver(() => fitBoardToStage());
+        ro.observe(boardStage);
+      }
+      window.addEventListener("resize", fitBoardToStage);
+
+      /* ==================== CONNECT 4 LOGIC ==================== */
+      function normalizeBoard(raw) {
+        if (typeof raw === "string" && raw.length === ROWS * COLS && /^[012]+$/.test(raw)) {
+          return raw;
+        }
+        return EMPTY_BOARD;
+      }
+
+      function getLowestEmptyRow(boardStr, col) {
+        for (let r = ROWS - 1; r >= 0; r--) {
+          if (boardStr[r * COLS + col] === "0") {
+            return r;
+          }
+        }
+        return -1;
+      }
+
+      function findWinningCells(boardStr, playerNum) {
+        const p = String(playerNum);
+        const dirs = [
+          [0, 1],  // horizontal
+          [1, 0],  // vertical
+          [1, 1],  // diagonal down-right
+          [1, -1]  // diagonal down-left
+        ];
+        const winSet = new Set();
+
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            if (boardStr[r * COLS + c] !== p) continue;
+
+            for (const [dr, dc] of dirs) {
+              const line = [r * COLS + c];
+              let nr = r + dr;
+              let nc = c + dc;
+              while (
+                nr >= 0 &&
+                nr < ROWS &&
+                nc >= 0 &&
+                nc < COLS &&
+                boardStr[nr * COLS + nc] === p
+              ) {
+                line.push(nr * COLS + nc);
+                nr += dr;
+                nc += dc;
+              }
+              if (line.length >= 4) {
+                line.forEach((idx) => winSet.add(idx));
+              }
+            }
+          }
+        }
+        return Array.from(winSet);
+      }
+
+      function parseWinCells(val) {
+        if (Array.isArray(val)) return val.map(Number);
+        if (typeof val === "string" && val.length > 0) {
+          return val.split(",").map(Number).filter((n) => !Number.isNaN(n));
+        }
+        return [];
+      }
+
+      /* ==================== HOVER / FOCUS PREVIEW ==================== */
+      function setHoveredCol(col) {
+        hoveredCol = col;
+        renderPreview();
+      }
+
+      function clearHoveredCol(col) {
+        if (hoveredCol === col) {
+          hoveredCol = null;
+          renderPreview();
+        }
+      }
+
+      function renderPreview() {
+        cellEls.forEach((el) => {
+          el.classList.remove("preview-p1", "preview-p2");
+        });
+        colButtons.forEach((btn) => btn.classList.remove("is-hovered"));
+
+        if (hoveredCol === null || !latestRoomData || !activePlayerRole) return;
+        const winner = Number(latestRoomData.winner) || 0;
+        const turn = Number(latestRoomData.turn) === 2 ? 2 : 1;
+        if (winner !== 0 || turn !== activePlayerRole) return;
+
+        const boardStr = normalizeBoard(latestRoomData.board);
+        const targetRow = getLowestEmptyRow(boardStr, hoveredCol);
+        if (targetRow < 0) return;
+
+        colButtons[hoveredCol].classList.add("is-hovered");
+        const targetIdx = targetRow * COLS + hoveredCol;
+        cellEls[targetIdx].classList.add(activePlayerRole === 1 ? "preview-p1" : "preview-p2");
       }
 
       /* ==================== MESSAGES & SCREENS ==================== */
@@ -936,17 +1533,29 @@
         leaveBtn.hidden = name !== "game";
         resetLeaveButton();
 
-        // Move focus predictably for keyboard/switch users
         requestAnimationFrame(() => {
-          if (name === "lobby") btnHost.focus({ preventScroll: true });
-          else if (name === "host") btnHostCancel.focus({ preventScroll: true });
-          else if (name === "join") {
+          if (name === "lobby") {
+            btnHost.focus({ preventScroll: true });
+          } else if (name === "host") {
+            btnHostCancel.focus({ preventScroll: true });
+          } else if (name === "join") {
             const firstKey = keypad.querySelector('[data-digit="1"]');
             if (firstKey) firstKey.focus({ preventScroll: true });
-          } else if (name === "game" && !btnPassTurn.disabled) {
-            btnPassTurn.focus({ preventScroll: true });
+          } else if (name === "game") {
+            fitBoardToStage();
+            focusFirstAvailableColumn();
           }
         });
+      }
+
+      function focusFirstAvailableColumn() {
+        if (!latestRoomData) return;
+        if ((Number(latestRoomData.winner) || 0) !== 0) {
+          btnPlayAgain.focus({ preventScroll: true });
+          return;
+        }
+        const firstEnabled = colButtons.find((b) => !b.disabled);
+        if (firstEnabled) firstEnabled.focus({ preventScroll: true });
       }
 
       /* ==================== SESSION STORAGE ==================== */
@@ -962,7 +1571,10 @@
       function clearSession() {
         activeRoomCode = null;
         activePlayerRole = null;
-        lastKnownTurn = null;
+        latestRoomData = null;
+        lastRenderedMoveCount = -1;
+        lastRenderedWinner = 0;
+        hoveredCol = null;
         try {
           sessionStorage.removeItem("roomCode");
           sessionStorage.removeItem("playerRole");
@@ -991,21 +1603,13 @@
         if (typeof FIREBASE_CONFIG !== "object" || !FIREBASE_CONFIG) return true;
         const apiKey = String(FIREBASE_CONFIG.apiKey || "");
         const dbUrl = String(FIREBASE_CONFIG.databaseURL || "");
-        return (
-          !apiKey ||
-          !dbUrl ||
-          apiKey.includes("PASTE_") ||
-          dbUrl.includes("PASTE_")
-        );
+        return !apiKey || !dbUrl || apiKey.includes("PASTE_") || dbUrl.includes("PASTE_");
       }
 
       function initFirebase() {
         if (isConfigPlaceholder()) {
           setConnectionStatus("warn", "Config Needed");
-          showMessage(
-            "Paste your Firebase config keys at the top of index.html before testing.",
-            "error"
-          );
+          showMessage("Paste your Firebase config keys at the top of index.html.", "error");
           btnHost.disabled = true;
           btnJoin.disabled = true;
           return false;
@@ -1013,10 +1617,7 @@
 
         if (typeof firebase === "undefined") {
           setConnectionStatus("offline", "SDK Blocked");
-          showMessage(
-            "Could not load Firebase scripts. Check internet access or network firewall.",
-            "error"
-          );
+          showMessage("Could not load Firebase scripts. Check internet access or network firewall.", "error");
           btnHost.disabled = true;
           btnJoin.disabled = true;
           return false;
@@ -1029,7 +1630,6 @@
           db = firebase.database();
           firebaseReady = true;
 
-          // Live connection indicator
           db.ref(".info/connected").on("value", (snap) => {
             if (snap.val() === true) {
               setConnectionStatus("online", "Connected");
@@ -1038,7 +1638,6 @@
             }
           });
 
-          // Ensure iPad/mobile tabs snap back online when returning from background
           document.addEventListener("visibilitychange", () => {
             if (document.visibilityState === "visible" && db) {
               try {
@@ -1091,11 +1690,12 @@
         }
       }
 
-      /* ==================== ROOM SUBSCRIPTION ==================== */
+      /* ==================== ROOM SUBSCRIPTION & RENDERING ==================== */
       function subscribeToRoom(roomCode, playerRole) {
         detachRoomListener();
         saveSession(roomCode, playerRole);
-        lastKnownTurn = null;
+        lastRenderedMoveCount = -1;
+        lastRenderedWinner = 0;
 
         currentRoomRef = db.ref("rooms/" + roomCode);
         currentRoomRef.on(
@@ -1118,12 +1718,13 @@
 
       function handleRoomUpdate(data) {
         if (!data || !activeRoomCode || !activePlayerRole) return;
+        latestRoomData = data;
 
-        // If host is still waiting for Player 2
+        // Still waiting for Player 2
         if (!data.guestJoined) {
           if (activePlayerRole === 1) {
             hostRoomCodeEl.textContent = activeRoomCode;
-            hostWaitingNote.textContent = "Waiting for Player 2 to join...";
+            hostWaitingNote.textContent = "Waiting for Player 2 (Yellow) to join...";
             if (activeScreen !== "host") {
               renderQrCode(activeRoomCode);
               showScreen("host");
@@ -1132,42 +1733,277 @@
           return;
         }
 
-        // Both devices joined -> show test screen
-        if (activeScreen !== "game") {
+        // Both devices joined -> show Connect 4 screen
+        const enteringGame = activeScreen !== "game";
+        if (enteringGame) {
           clearMessage();
           showScreen("game");
         }
 
+        const boardStr = normalizeBoard(data.board);
         const currentTurn = Number(data.turn) === 2 ? 2 : 1;
-        const isMyTurn = currentTurn === activePlayerRole;
-        const passCount = Number(data.turnCount) || 0;
+        const winner = Number(data.winner) || 0; // 0=playing, 1=P1, 2=P2, 3=draw
+        const moveCount = Number(data.moveCount) || 0;
+        const lastMove = typeof data.lastMove === "number" ? data.lastMove : -1;
+        const winCells = new Set(parseWinCells(data.winCells));
+        const scores = data.scores || { p1: 0, p2: 0 };
 
+        const isMyTurn = winner === 0 && currentTurn === activePlayerRole;
+        const isNewMove = lastRenderedMoveCount !== -1 && moveCount > lastRenderedMoveCount;
+        const isNewGameOver = winner !== 0 && lastRenderedWinner === 0 && lastRenderedMoveCount !== -1;
+
+        // Meta & Scoreboard
         metaRoom.textContent = "Room: " + activeRoomCode;
-        metaRole.textContent = "You are Player " + activePlayerRole;
-        metaCount.textContent = "Passes: " + passCount;
+        metaRole.textContent =
+          activePlayerRole === 1 ? "You: Red (Player 1)" : "You: Yellow (Player 2)";
+        scoreP1El.textContent = String(Number(scores.p1) || 0);
+        scoreP2El.textContent = String(Number(scores.p2) || 0);
 
-        if (isMyTurn) {
-          turnBanner.classList.add("my-turn");
-          turnBannerMain.textContent = "YOUR TURN (PLAYER " + activePlayerRole + ")";
-          turnBannerSub.textContent = "Press PASS TURN to send control to Player " + (activePlayerRole === 1 ? "2" : "1");
-          btnPassTurn.disabled = false;
-          btnPassTurn.setAttribute("aria-disabled", "false");
-        } else {
-          turnBanner.classList.remove("my-turn");
-          turnBannerMain.textContent = "WAIT FOR PARTNER";
-          turnBannerSub.textContent = "Player " + currentTurn + " is taking their turn";
-          btnPassTurn.disabled = true;
-          btnPassTurn.setAttribute("aria-disabled", "true");
-        }
+        // Turn / Result Banner
+        turnBanner.classList.remove("active-p1", "active-p2", "win-state");
+        turnDiscBadge.classList.remove("p1", "p2", "draw");
 
-        if (lastKnownTurn !== null && lastKnownTurn !== currentTurn) {
-          playTurnCue(isMyTurn);
+        if (winner === 0) {
+          btnPlayAgain.hidden = true;
           if (isMyTurn) {
-            btnPassTurn.focus({ preventScroll: true });
+            turnBanner.classList.add(activePlayerRole === 1 ? "active-p1" : "active-p2");
+            turnDiscBadge.classList.add(activePlayerRole === 1 ? "p1" : "p2");
+            turnBannerMain.textContent =
+              activePlayerRole === 1 ? "YOUR TURN (RED)" : "YOUR TURN (YELLOW)";
+            turnBannerSub.textContent = "Tap a column 1\u20137 to drop your disc";
+          } else {
+            turnDiscBadge.classList.add(currentTurn === 1 ? "p1" : "p2");
+            turnBannerMain.textContent = "WAIT FOR PARTNER";
+            turnBannerSub.textContent =
+              currentTurn === 1 ? "Red (Player 1) is choosing a column..." : "Yellow (Player 2) is choosing a column...";
+          }
+        } else if (winner === 3) {
+          btnPlayAgain.hidden = false;
+          turnDiscBadge.classList.add("draw");
+          turnBannerMain.textContent = "DRAW GAME!";
+          turnBannerSub.textContent = "The board is full \u2014 start a rematch anytime";
+        } else {
+          btnPlayAgain.hidden = false;
+          const didIWin = winner === activePlayerRole;
+          turnDiscBadge.classList.add(winner === 1 ? "p1" : "p2");
+          if (didIWin) {
+            turnBanner.classList.add("win-state");
+            turnBannerMain.textContent = "YOU WIN!";
+            turnBannerSub.textContent =
+              (winner === 1 ? "Red" : "Yellow") + " connected 4 in a row!";
+          } else {
+            turnBannerMain.textContent =
+              (winner === 1 ? "RED WINS!" : "YELLOW WINS!");
+            turnBannerSub.textContent = "Partner connected 4 \u2014 ready for a rematch?";
           }
         }
-        lastKnownTurn = currentTurn;
+
+        // Update board interactivity classes
+        boardEl.classList.toggle("my-turn", isMyTurn);
+
+        // Update 7 Column Buttons
+        for (let c = 0; c < COLS; c++) {
+          const btn = colButtons[c];
+          const hasSpace = getLowestEmptyRow(boardStr, c) !== -1;
+          const canDrop = isMyTurn && hasSpace && !isDropping;
+
+          btn.disabled = !canDrop;
+          btn.classList.toggle("can-drop-p1", canDrop && activePlayerRole === 1);
+          btn.classList.toggle("can-drop-p2", canDrop && activePlayerRole === 2);
+          btn.setAttribute(
+            "aria-label",
+            hasSpace
+              ? "Drop disc in column " + (c + 1)
+              : "Column " + (c + 1) + " is full"
+          );
+        }
+
+        // Update 42 Board Cells
+        const cellPx = parseFloat(getComputedStyle(boardUnit).getPropertyValue("--cell")) || 64;
+        const gapPx = parseFloat(getComputedStyle(boardUnit).getPropertyValue("--gap")) || 8;
+
+        for (let idx = 0; idx < ROWS * COLS; idx++) {
+          const cell = cellEls[idx];
+          const val = boardStr[idx];
+          const col = idx % COLS;
+          const row = Math.floor(idx / COLS);
+          const colHasSpace = getLowestEmptyRow(boardStr, col) !== -1;
+
+          cell.classList.toggle("col-open", isMyTurn && colHasSpace);
+          cell.classList.toggle("last-move", idx === lastMove && val !== "0");
+          cell.classList.toggle("win-cell", winCells.has(idx));
+
+          const existingDisc = cell.firstElementChild;
+          if (val === "0") {
+            if (existingDisc) cell.innerHTML = "";
+          } else {
+            const neededClass = val === "1" ? "p1" : "p2";
+            if (!existingDisc || !existingDisc.classList.contains(neededClass)) {
+              const disc = document.createElement("div");
+              disc.className = "disc " + neededClass;
+
+              if (isNewMove && idx === lastMove) {
+                const startY = -((row + 1.35) * (cellPx + gapPx));
+                const durMs = Math.round(170 + row * 38);
+                disc.style.setProperty("--drop-start", startY + "px");
+                disc.style.setProperty("--drop-dur", durMs + "ms");
+                disc.classList.add("dropping");
+              }
+
+              cell.innerHTML = "";
+              cell.appendChild(disc);
+            }
+          }
+        }
+
+        renderPreview();
+
+        // Audio & Focus cues on state transitions
+        if (isNewMove) {
+          const moverWasMe = Number(boardStr[lastMove]) === activePlayerRole;
+          playDropSound(moverWasMe);
+        }
+
+        if (isNewGameOver) {
+          if (winner === 3) {
+            playDrawSound();
+          } else {
+            playWinSound(winner === activePlayerRole);
+          }
+          requestAnimationFrame(() => btnPlayAgain.focus({ preventScroll: true }));
+        } else if (isMyTurn && (isNewMove || (lastRenderedWinner !== 0 && winner === 0))) {
+          requestAnimationFrame(() => {
+            if (!colButtons.includes(document.activeElement) || document.activeElement.disabled) {
+              focusFirstAvailableColumn();
+            }
+          });
+        }
+
+        lastRenderedMoveCount = moveCount;
+        lastRenderedWinner = winner;
       }
+
+      /* ==================== DROP DISC ==================== */
+      async function attemptDrop(col) {
+        if (!currentRoomRef || !activePlayerRole || !latestRoomData || isDropping) return;
+        if ((Number(latestRoomData.winner) || 0) !== 0) return;
+        if (Number(latestRoomData.turn) !== activePlayerRole) return;
+
+        const boardStr = normalizeBoard(latestRoomData.board);
+        if (getLowestEmptyRow(boardStr, col) === -1) return;
+
+        isDropping = true;
+        colButtons.forEach((b) => (b.disabled = true));
+
+        try {
+          await currentRoomRef.transaction((current) => {
+            if (!current) return current;
+            if ((Number(current.winner) || 0) !== 0) return;
+            if (Number(current.turn) !== activePlayerRole) return;
+
+            const curBoard = normalizeBoard(current.board);
+            const targetRow = getLowestEmptyRow(curBoard, col);
+            if (targetRow === -1) return;
+
+            const moveIdx = targetRow * COLS + col;
+            const nextBoard =
+              curBoard.slice(0, moveIdx) +
+              String(activePlayerRole) +
+              curBoard.slice(moveIdx + 1);
+
+            const winCells = findWinningCells(nextBoard, activePlayerRole);
+            const scores = current.scores || { p1: 0, p2: 0 };
+
+            current.board = nextBoard;
+            current.lastMove = moveIdx;
+            current.moveCount = (Number(current.moveCount) || 0) + 1;
+            current.lastUpdated = Date.now();
+
+            if (winCells.length >= 4) {
+              current.winner = activePlayerRole;
+              current.winCells = winCells.join(",");
+              if (activePlayerRole === 1) scores.p1 = (Number(scores.p1) || 0) + 1;
+              else scores.p2 = (Number(scores.p2) || 0) + 1;
+              current.scores = scores;
+            } else if (!nextBoard.includes("0")) {
+              current.winner = 3; // Draw
+              current.winCells = "";
+            } else {
+              current.winner = 0;
+              current.winCells = "";
+              current.turn = activePlayerRole === 1 ? 2 : 1;
+            }
+
+            return current;
+          });
+        } catch (err) {
+          showMessage("Could not drop disc: " + (err.message || "Try again."), "error");
+        } finally {
+          isDropping = false;
+          if (latestRoomData) handleRoomUpdate(latestRoomData);
+        }
+      }
+
+      /* ==================== PLAY AGAIN (REMATCH) ==================== */
+      btnPlayAgain.addEventListener("click", async () => {
+        if (!currentRoomRef || isBusy) return;
+        isBusy = true;
+        btnPlayAgain.disabled = true;
+
+        try {
+          await currentRoomRef.transaction((current) => {
+            if (!current) return current;
+            const prevStarter = Number(current.startingPlayer) === 2 ? 2 : 1;
+            const nextStarter = prevStarter === 1 ? 2 : 1;
+
+            current.board = EMPTY_BOARD;
+            current.turn = nextStarter;
+            current.startingPlayer = nextStarter;
+            current.winner = 0;
+            current.winCells = "";
+            current.lastMove = -1;
+            current.moveCount = 0;
+            current.lastUpdated = Date.now();
+            return current;
+          });
+        } catch (err) {
+          showMessage("Could not start rematch: " + (err.message || "Try again."), "error");
+        } finally {
+          isBusy = false;
+          btnPlayAgain.disabled = false;
+        }
+      });
+
+      /* ==================== KEYBOARD / SWITCH NAVIGATION IN GAME ==================== */
+      document.addEventListener("keydown", (e) => {
+        if (activeScreen !== "game") return;
+
+        // Arrow keys step cleanly across open columns
+        if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+          const enabledCols = colButtons.filter((b) => !b.disabled);
+          if (!enabledCols.length) return;
+          e.preventDefault();
+
+          const curIdx = enabledCols.indexOf(document.activeElement);
+          if (curIdx === -1) {
+            enabledCols[0].focus();
+          } else {
+            const delta = e.key === "ArrowRight" ? 1 : -1;
+            const next = enabledCols[(curIdx + delta + enabledCols.length) % enabledCols.length];
+            next.focus();
+          }
+          return;
+        }
+
+        // Number keys 1-7 drop directly into that column
+        if (e.key >= "1" && e.key <= "7") {
+          const colIdx = Number(e.key) - 1;
+          if (!colButtons[colIdx].disabled) {
+            e.preventDefault();
+            attemptDrop(colIdx);
+          }
+        }
+      });
 
       /* ==================== HOST FLOW ==================== */
       function generateFourDigitCode() {
@@ -1198,9 +2034,7 @@
             }
           }
 
-          if (!chosenCode) {
-            chosenCode = generateFourDigitCode();
-          }
+          if (!chosenCode) chosenCode = generateFourDigitCode();
 
           const now = Date.now();
           await db.ref("rooms/" + chosenCode).set({
@@ -1208,8 +2042,14 @@
             lastUpdated: now,
             hostJoined: true,
             guestJoined: false,
+            board: EMPTY_BOARD,
             turn: 1,
-            turnCount: 0
+            startingPlayer: 1,
+            winner: 0,
+            winCells: "",
+            lastMove: -1,
+            moveCount: 0,
+            scores: { p1: 0, p2: 0 }
           });
 
           hostRoomCodeEl.textContent = chosenCode;
@@ -1284,7 +2124,6 @@
         }
       });
 
-      // Physical keyboard support on Join screen (without double-firing focused buttons)
       document.addEventListener("keydown", (e) => {
         if (activeScreen !== "join") return;
         if (e.key >= "0" && e.key <= "9") {
@@ -1330,11 +2169,22 @@
             return;
           }
 
-          await roomRef.update({
+          const existing = snap.val() || {};
+          const patch = {
             guestJoined: true,
             lastUpdated: Date.now()
-          });
+          };
+          if (!existing.board) {
+            patch.board = EMPTY_BOARD;
+            patch.winner = 0;
+            patch.winCells = "";
+            patch.lastMove = -1;
+            patch.moveCount = 0;
+            patch.startingPlayer = 1;
+            patch.scores = { p1: 0, p2: 0 };
+          }
 
+          await roomRef.update(patch);
           stripRoomQueryParam();
           subscribeToRoom(cleanCode, 2);
         } catch (err) {
@@ -1344,26 +2194,6 @@
           updateKeypadDisplay();
         }
       }
-
-      /* ==================== PASS TURN ==================== */
-      btnPassTurn.addEventListener("click", async () => {
-        if (!currentRoomRef || !activePlayerRole || btnPassTurn.disabled) return;
-        btnPassTurn.disabled = true;
-
-        try {
-          await currentRoomRef.transaction((current) => {
-            if (!current) return current;
-            if (Number(current.turn) !== activePlayerRole) return; // Abort if not our turn
-            current.turn = activePlayerRole === 1 ? 2 : 1;
-            current.turnCount = (Number(current.turnCount) || 0) + 1;
-            current.lastUpdated = Date.now();
-            return current;
-          });
-        } catch (err) {
-          showMessage("Could not pass turn: " + (err.message || "Try again."), "error");
-          btnPassTurn.disabled = false;
-        }
-      });
 
       /* ==================== SAFE TWO-TAP LEAVE ROOM ==================== */
       function resetLeaveButton() {
@@ -1389,8 +2219,9 @@
         showScreen("lobby");
       });
 
-      /* ==================== AUTO-REJOIN / QR LINK BOOT ==================== */
+      /* ==================== BOOT ==================== */
       async function boot() {
+        buildBoardDOM();
         updateKeypadDisplay();
         if (!initFirebase()) return;
 
@@ -1410,9 +2241,7 @@
           savedRole = sessionStorage.getItem("playerRole");
         } catch (_) {}
 
-        // Case 1: Arrived via QR code (?room=XXXX)
         if (urlRoom) {
-          // If this tab already owns that exact room, keep its role
           if (savedRoom === urlRoom && (savedRole === "1" || savedRole === "2")) {
             stripRoomQueryParam();
             await attemptAutoRejoin(savedRoom, Number(savedRole));
@@ -1422,7 +2251,6 @@
           return;
         }
 
-        // Case 2: Returning to tab with active sessionStorage
         if (savedRoom && /^\d{4}$/.test(savedRoom) && (savedRole === "1" || savedRole === "2")) {
           await attemptAutoRejoin(savedRoom, Number(savedRole));
           return;
