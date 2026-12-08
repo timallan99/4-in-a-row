@@ -3,16 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="referrer" content="strict-origin-when-cross-origin" />
-  <meta
-    http-equiv="Content-Security-Policy"
-    content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://cdnjs.cloudflare.com https://*.firebasedatabase.app https://*.firebaseio.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebase.googleapis.com https://firebaseinstallations.googleapis.com; frame-src 'self' https://*.firebasedatabase.app https://*.firebaseio.com https://two-device-test.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none';"
-  />
   <title>Two-Device Connect 4</title>
 
-  <!-- Firebase Configuration (public client identifiers; protected via Auth + DB Rules + Referrer Restrictions) -->
+  <!-- Firebase Configuration (merged for compat CDN) -->
   <script>
-    const FIREBASE_CONFIG = Object.freeze({
+    const FIREBASE_CONFIG = {
       apiKey: "AIzaSyBAiiUkgf0uHLxMORCynZPmUcbtS2s97uU",
       authDomain: "two-device-test.firebaseapp.com",
       databaseURL: "https://two-device-test-default-rtdb.europe-west1.firebasedatabase.app",
@@ -20,12 +15,11 @@
       storageBucket: "two-device-test.firebasestorage.app",
       messagingSenderId: "146103840498",
       appId: "1:146103840498:web:a4a74a5d5b7169ad5aaa6b"
-    });
+    };
   </script>
 
-  <!-- Firebase Compat SDKs (App + Anonymous Auth + Realtime Database) -->
+  <!-- Firebase Compat SDK (no build tools required) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 
   <!-- Lightweight QR Code Generator -->
@@ -443,14 +437,13 @@
     }
 
     .room-code-big {
-      font-size: clamp(2.5rem, 9vmin, 5.2rem);
+      font-size: clamp(3.2rem, 11vmin, 6.5rem);
       font-weight: 900;
-      letter-spacing: 0.12em;
-      padding-left: 0.12em;
-      line-height: 1.08;
+      letter-spacing: 0.18em;
+      padding-left: 0.18em;
+      line-height: 1.05;
       font-variant-numeric: tabular-nums;
       color: var(--text);
-      white-space: nowrap;
     }
 
     .waiting-note {
@@ -554,19 +547,19 @@
       flex: 0 0 auto;
       width: 100%;
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: clamp(6px, 1.5vw, 12px);
+      grid-template-columns: repeat(4, 1fr);
+      gap: clamp(8px, 2vw, 14px);
     }
 
     .digit-slot {
-      height: clamp(54px, 10dvh, 84px);
+      height: clamp(58px, 11dvh, 88px);
       display: flex;
       align-items: center;
       justify-content: center;
       background: var(--surface);
       border: 3px solid var(--border);
       border-radius: 14px;
-      font-size: clamp(1.6rem, 5vmin, 2.8rem);
+      font-size: clamp(2rem, 6vmin, 3.2rem);
       font-weight: 900;
       font-variant-numeric: tabular-nums;
       color: var(--text);
@@ -636,6 +629,7 @@
       overflow: hidden;
     }
 
+    /* Turn / Result Banner */
     .turn-banner {
       flex: 0 0 auto;
       display: flex;
@@ -757,6 +751,7 @@
       gap: 8px;
     }
 
+    /* 7 Oversized Column Drop Buttons */
     .col-controls {
       display: grid;
       grid-template-columns: repeat(7, var(--cell));
@@ -809,6 +804,7 @@
       transform: translateY(2px);
     }
 
+    /* Connect 4 Board Frame */
     .c4-board {
       display: grid;
       grid-template-columns: repeat(7, var(--cell));
@@ -839,6 +835,7 @@
       cursor: pointer;
     }
 
+    /* Preview ghost disc showing exact landing slot */
     .c4-cell.preview-p1::before,
     .c4-cell.preview-p2::before {
       content: "";
@@ -859,6 +856,7 @@
       border-color: var(--p2-color);
     }
 
+    /* Discs */
     .disc {
       width: 92%;
       height: 92%;
@@ -872,6 +870,7 @@
       box-shadow: inset 0 3px 5px rgba(255, 255, 255, 0.38), inset 0 -4px 6px rgba(0, 0, 0, 0.4);
     }
 
+    /* Distinct inner ridge for Red (solid ring) */
     .disc.p1::after {
       content: "";
       position: absolute;
@@ -885,6 +884,7 @@
       box-shadow: inset 0 3px 5px rgba(255, 255, 255, 0.6), inset 0 -4px 6px rgba(0, 0, 0, 0.3);
     }
 
+    /* Distinct inner ridge for Yellow (double/solid center dot for colour-vision contrast) */
     .disc.p2::after {
       content: "";
       position: absolute;
@@ -894,11 +894,13 @@
       border: 3px solid rgba(113, 63, 18, 0.42);
     }
 
+    /* Last played marker */
     .c4-cell.last-move .disc {
       outline: 3px solid #ffffff;
       outline-offset: -5px;
     }
 
+    /* Winning 4 pulse */
     .c4-cell.win-cell {
       box-shadow: 0 0 0 4px #ffffff, 0 0 18px 4px #4ade80;
       z-index: 2;
@@ -919,6 +921,7 @@
       }
     }
 
+    /* Disc drop animation */
     .disc.dropping {
       animation: discDrop var(--drop-dur, 280ms) cubic-bezier(0.22, 0.86, 0.38, 1) forwards;
     }
@@ -938,6 +941,7 @@
       }
     }
 
+    /* Game Meta Footer */
     .game-meta {
       flex: 0 0 auto;
       display: flex;
@@ -1017,7 +1021,7 @@
       </div>
     </header>
 
-    <!-- Non-blocking Inline Banner -->
+    <!-- Non-blocking Inline Banner (no window.alert/confirm) -->
     <div class="message-bar" id="message-bar" role="alert" aria-live="assertive">
       <span id="message-text"></span>
       <button type="button" class="message-dismiss" id="message-dismiss" aria-label="Dismiss message">OK</button>
@@ -1029,13 +1033,13 @@
         <div class="lobby-wrap">
           <p class="lobby-subtitle">Two-Device Connect 4 &mdash; Choose how this device will connect</p>
           <div class="lobby-buttons">
-            <button type="button" class="lobby-btn host" id="btn-host" disabled>
+            <button type="button" class="lobby-btn host" id="btn-host">
               <span class="btn-main-label">Host Game</span>
               <span class="btn-sub-label">Player 1 (Red) &middot; Creates room code &amp; QR</span>
             </button>
-            <button type="button" class="lobby-btn join" id="btn-join" disabled>
+            <button type="button" class="lobby-btn join" id="btn-join">
               <span class="btn-main-label">Join Game</span>
-              <span class="btn-sub-label" id="join-sub-label">Player 2 (Yellow) &middot; Enter 6-digit code</span>
+              <span class="btn-sub-label">Player 2 (Yellow) &middot; Enter 4-digit code</span>
             </button>
           </div>
         </div>
@@ -1047,7 +1051,7 @@
           <div class="host-content">
             <div class="code-panel">
               <div class="code-label">Room Code</div>
-              <div class="room-code-big" id="host-room-code" aria-live="polite">--- ---</div>
+              <div class="room-code-big" id="host-room-code" aria-live="polite">----</div>
               <div class="waiting-note" id="host-waiting-note">Waiting for Player 2 to join...</div>
             </div>
 
@@ -1067,12 +1071,17 @@
       <section class="screen" id="screen-join" aria-label="Join Room Keypad">
         <div class="join-layout">
           <div class="join-header">
-            <h2 class="join-title" id="join-title">Enter 6-Digit Room Code</h2>
+            <h2 class="join-title">Enter 4-Digit Room Code</h2>
             <button type="button" class="back-btn" id="btn-join-back">&larr; Back</button>
           </div>
 
           <!-- Visual digit readout (not an <input>, so no OS keyboard appears) -->
-          <div class="digit-display" id="digit-display" role="status" aria-live="polite" aria-label="Entered room code"></div>
+          <div class="digit-display" id="digit-display" role="status" aria-live="polite" aria-label="Entered room code">
+            <div class="digit-slot" data-slot="0">&ndash;</div>
+            <div class="digit-slot" data-slot="1">&ndash;</div>
+            <div class="digit-slot" data-slot="2">&ndash;</div>
+            <div class="digit-slot" data-slot="3">&ndash;</div>
+          </div>
 
           <div class="keypad" id="keypad" role="group" aria-label="Numeric keypad">
             <button type="button" class="key-btn" data-digit="1">1</button>
@@ -1117,7 +1126,7 @@
           </div>
 
           <div class="game-meta">
-            <span id="meta-room">Room: ------</span>
+            <span id="meta-room">Room: ----</span>
             <div class="score-strip" aria-label="Match Score">
               <span class="score-chip"><span class="mini-dot p1" aria-hidden="true"></span>Red: <strong id="score-p1">0</strong></span>
               <span class="score-chip"><span class="mini-dot p2" aria-hidden="true"></span>Yellow: <strong id="score-p2">0</strong></span>
@@ -1136,14 +1145,10 @@
       /* ==================== CONSTANTS ==================== */
       const ROWS = 6;
       const COLS = 7;
-      const CODE_LENGTH = 6; // Keep in sync with Firebase rules regex ^[0-9]{6}$
-      const CODE_REGEX = new RegExp("^\\d{" + CODE_LENGTH + "}$");
       const EMPTY_BOARD = "0".repeat(ROWS * COLS);
 
       /* ==================== STATE ==================== */
       let db = null;
-      let auth = null;
-      let currentUid = null;
       let firebaseReady = false;
       let activeScreen = "lobby";
       let enteredCode = "";
@@ -1155,8 +1160,6 @@
       let lastRenderedWinner = 0;
       let hoveredCol = null;
       let leaveConfirmTimer = null;
-      let joinCooldownUntil = 0;
-      let failedJoinAttempts = 0;
       let isBusy = false;
       let isDropping = false;
       let soundEnabled = true;
@@ -1181,8 +1184,6 @@
 
       const btnHost = document.getElementById("btn-host");
       const btnJoin = document.getElementById("btn-join");
-      const joinSubLabel = document.getElementById("join-sub-label");
-      const joinTitle = document.getElementById("join-title");
 
       const hostRoomCodeEl = document.getElementById("host-room-code");
       const hostWaitingNote = document.getElementById("host-waiting-note");
@@ -1191,7 +1192,7 @@
       const btnHostCancel = document.getElementById("btn-host-cancel");
 
       const btnJoinBack = document.getElementById("btn-join-back");
-      const digitDisplayEl = document.getElementById("digit-display");
+      const digitSlots = Array.from(document.querySelectorAll(".digit-slot"));
       const keypad = document.getElementById("keypad");
       const keyDelete = document.getElementById("key-delete");
       const keyJoin = document.getElementById("key-join");
@@ -1214,49 +1215,6 @@
 
       const colButtons = [];
       const cellEls = [];
-      const digitSlots = [];
-
-      /* ==================== HELPERS ==================== */
-      function formatRoomCode(code) {
-        const clean = String(code || "");
-        if (clean.length === 6) {
-          return clean.slice(0, 3) + " " + clean.slice(3);
-        }
-        return clean;
-      }
-
-      function generateRoomCode() {
-        const min = Math.pow(10, CODE_LENGTH - 1);
-        const range = 9 * min;
-        if (window.crypto && typeof window.crypto.getRandomValues === "function") {
-          const maxValid = Math.floor(0x100000000 / range) * range;
-          const buf = new Uint32Array(1);
-          let val;
-          do {
-            window.crypto.getRandomValues(buf);
-            val = buf[0];
-          } while (val >= maxValid);
-          return String(min + (val % range));
-        }
-        return String(min + Math.floor(Math.random() * range));
-      }
-
-      function buildDigitSlots() {
-        digitDisplayEl.replaceChildren();
-        digitSlots.length = 0;
-        digitDisplayEl.style.gridTemplateColumns = "repeat(" + CODE_LENGTH + ", 1fr)";
-        joinSubLabel.textContent = "Player 2 (Yellow) \u00b7 Enter " + CODE_LENGTH + "-digit code";
-        joinTitle.textContent = "Enter " + CODE_LENGTH + "-Digit Room Code";
-
-        for (let i = 0; i < CODE_LENGTH; i++) {
-          const slot = document.createElement("div");
-          slot.className = "digit-slot";
-          slot.dataset.slot = String(i);
-          slot.textContent = "\u2013";
-          digitDisplayEl.appendChild(slot);
-          digitSlots.push(slot);
-        }
-      }
 
       /* ==================== THEME & SOUND PREFS ==================== */
       function applyTheme(theme) {
@@ -1366,10 +1324,10 @@
         });
       }
 
-      /* ==================== BUILD BOARD DOM (NO innerHTML) ==================== */
+      /* ==================== BUILD BOARD DOM ==================== */
       function buildBoardDOM() {
-        colControlsEl.replaceChildren();
-        boardEl.replaceChildren();
+        colControlsEl.innerHTML = "";
+        boardEl.innerHTML = "";
         colButtons.length = 0;
         cellEls.length = 0;
 
@@ -1379,18 +1337,7 @@
           btn.className = "col-btn";
           btn.dataset.col = String(c);
           btn.setAttribute("aria-label", "Drop disc in column " + (c + 1));
-
-          const numSpan = document.createElement("span");
-          numSpan.className = "col-num";
-          numSpan.textContent = String(c + 1);
-
-          const arrowSpan = document.createElement("span");
-          arrowSpan.className = "col-arrow";
-          arrowSpan.setAttribute("aria-hidden", "true");
-          arrowSpan.textContent = "\u25BC";
-
-          btn.appendChild(numSpan);
-          btn.appendChild(arrowSpan);
+          btn.innerHTML = '<span class="col-num">' + (c + 1) + '</span><span class="col-arrow" aria-hidden="true">&#9660;</span>';
 
           btn.addEventListener("click", () => attemptDrop(c));
           btn.addEventListener("mouseenter", () => setHoveredCol(c));
@@ -1426,6 +1373,7 @@
         const h = boardStage.clientHeight;
         if (w < 40 || h < 40) return;
 
+        // Solve exact cell size so 7x6 board + column drop buttons always fit inside stage
         let cell = Math.floor(Math.min((w - 16) / 8.15, (h - 20) / 8.0));
         cell = Math.max(28, Math.min(cell, 108));
 
@@ -1433,6 +1381,7 @@
         let pad = Math.max(7, Math.min(Math.round(cell * 0.18), 16));
         let dropH = Math.max(44, Math.min(Math.round(cell * 0.82), 68));
 
+        // Guard against tight heights when dropH hits its 44px minimum
         let totalH = dropH + 8 + ROWS * cell + (ROWS - 1) * gap + 2 * pad + 8;
         while (totalH > h && cell > 24) {
           cell -= 1;
@@ -1462,27 +1411,12 @@
       }
       window.addEventListener("resize", fitBoardToStage);
 
-      /* ==================== CONNECT 4 LOGIC & INTEGRITY ==================== */
+      /* ==================== CONNECT 4 LOGIC ==================== */
       function normalizeBoard(raw) {
         if (typeof raw === "string" && raw.length === ROWS * COLS && /^[012]+$/.test(raw)) {
           return raw;
         }
         return EMPTY_BOARD;
-      }
-
-      function hasFloatingDisc(boardStr) {
-        for (let c = 0; c < COLS; c++) {
-          let seenEmpty = false;
-          for (let r = ROWS - 1; r >= 0; r--) {
-            const v = boardStr[r * COLS + c];
-            if (v === "0") {
-              seenEmpty = true;
-            } else if (seenEmpty) {
-              return true;
-            }
-          }
-        }
-        return false;
       }
 
       function getLowestEmptyRow(boardStr, col) {
@@ -1497,10 +1431,10 @@
       function findWinningCells(boardStr, playerNum) {
         const p = String(playerNum);
         const dirs = [
-          [0, 1],
-          [1, 0],
-          [1, 1],
-          [1, -1]
+          [0, 1],  // horizontal
+          [1, 0],  // vertical
+          [1, 1],  // diagonal down-right
+          [1, -1]  // diagonal down-left
         ];
         const winSet = new Set();
 
@@ -1533,19 +1467,11 @@
       }
 
       function parseWinCells(val) {
-        const rawList = Array.isArray(val)
-          ? val
-          : typeof val === "string" && val.length > 0
-            ? val.split(",")
-            : [];
-        return rawList
-          .map(Number)
-          .filter((n) => Number.isInteger(n) && n >= 0 && n < ROWS * COLS);
-      }
-
-      function safeScore(val) {
-        const n = Number(val);
-        return Number.isInteger(n) && n >= 0 && n <= 9999 ? n : 0;
+        if (Array.isArray(val)) return val.map(Number);
+        if (typeof val === "string" && val.length > 0) {
+          return val.split(",").map(Number).filter((n) => !Number.isNaN(n));
+        }
+        return [];
       }
 
       /* ==================== HOVER / FOCUS PREVIEW ==================== */
@@ -1632,7 +1558,7 @@
         if (firstEnabled) firstEnabled.focus({ preventScroll: true });
       }
 
-      /* ==================== SESSION STORAGE & URL ==================== */
+      /* ==================== SESSION STORAGE ==================== */
       function saveSession(roomCode, playerRole) {
         activeRoomCode = String(roomCode);
         activePlayerRole = Number(playerRole);
@@ -1662,40 +1588,17 @@
         }
       }
 
-      function readRoomCodeFromUrl() {
-        try {
-          const hash = window.location.hash || "";
-          if (hash.length > 1) {
-            const hashParams = new URLSearchParams(hash.slice(1));
-            const fromHash = hashParams.get("room");
-            if (fromHash && CODE_REGEX.test(fromHash)) return fromHash;
-          }
-          const searchParams = new URLSearchParams(window.location.search);
-          const fromQuery = searchParams.get("room");
-          if (fromQuery && CODE_REGEX.test(fromQuery)) return fromQuery;
-        } catch (_) {}
-        return null;
-      }
-
-      function stripRoomFromUrl() {
+      function stripRoomQueryParam() {
         try {
           const url = new URL(window.location.href);
-          let changed = false;
           if (url.searchParams.has("room")) {
             url.searchParams.delete("room");
-            changed = true;
-          }
-          if (url.hash && url.hash.includes("room=")) {
-            url.hash = "";
-            changed = true;
-          }
-          if (changed) {
             window.history.replaceState({}, "", url.toString());
           }
         } catch (_) {}
       }
 
-      /* ==================== FIREBASE INIT + ANONYMOUS AUTH ==================== */
+      /* ==================== FIREBASE INIT ==================== */
       function isConfigPlaceholder() {
         if (typeof FIREBASE_CONFIG !== "object" || !FIREBASE_CONFIG) return true;
         const apiKey = String(FIREBASE_CONFIG.apiKey || "");
@@ -1703,57 +1606,29 @@
         return !apiKey || !dbUrl || apiKey.includes("PASTE_") || dbUrl.includes("PASTE_");
       }
 
-      async function ensureAnonymousSession() {
-        await auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
-        return new Promise((resolve, reject) => {
-          const unsubscribe = auth.onAuthStateChanged(
-            async (user) => {
-              unsubscribe();
-              if (user) {
-                resolve(user);
-                return;
-              }
-              try {
-                const cred = await auth.signInAnonymously();
-                resolve(cred.user);
-              } catch (err) {
-                reject(err);
-              }
-            },
-            (err) => {
-              unsubscribe();
-              reject(err);
-            }
-          );
-        });
-      }
-
-      async function initFirebase() {
+      function initFirebase() {
         if (isConfigPlaceholder()) {
           setConnectionStatus("warn", "Config Needed");
           showMessage("Paste your Firebase config keys at the top of index.html.", "error");
+          btnHost.disabled = true;
+          btnJoin.disabled = true;
           return false;
         }
 
-        if (typeof firebase === "undefined" || typeof firebase.auth !== "function") {
+        if (typeof firebase === "undefined") {
           setConnectionStatus("offline", "SDK Blocked");
           showMessage("Could not load Firebase scripts. Check internet access or network firewall.", "error");
+          btnHost.disabled = true;
+          btnJoin.disabled = true;
           return false;
         }
 
         try {
-          setConnectionStatus("warn", "Signing in...");
           if (!firebase.apps.length) {
             firebase.initializeApp(FIREBASE_CONFIG);
           }
-          auth = firebase.auth();
           db = firebase.database();
-
-          const user = await ensureAnonymousSession();
-          currentUid = user.uid;
           firebaseReady = true;
-          btnHost.disabled = false;
-          btnJoin.disabled = false;
 
           db.ref(".info/connected").on("value", (snap) => {
             if (snap.val() === true) {
@@ -1778,11 +1653,10 @@
 
           return true;
         } catch (err) {
-          setConnectionStatus("offline", "Auth Error");
-          const hint = err && err.code === "auth/operation-not-allowed"
-            ? "Enable Anonymous sign-in in Firebase Console > Authentication."
-            : "Check your Firebase settings and network connection.";
-          showMessage("Could not start secure session. " + hint, "error");
+          setConnectionStatus("offline", "Init Error");
+          showMessage("Firebase setup error: " + (err.message || "Check your config keys."), "error");
+          btnHost.disabled = true;
+          btnJoin.disabled = true;
           return false;
         }
       }
@@ -1790,12 +1664,12 @@
       /* ==================== QR CODE ==================== */
       function buildJoinUrl(roomCode) {
         const base = window.location.href.split("?")[0].split("#")[0];
-        return base + "#room=" + encodeURIComponent(roomCode);
+        return base + "?room=" + encodeURIComponent(roomCode);
       }
 
       function renderQrCode(roomCode) {
         const joinUrl = buildJoinUrl(roomCode);
-        qrContainer.replaceChildren();
+        qrContainer.innerHTML = "";
 
         if (typeof QRCode !== "undefined") {
           new QRCode(qrContainer, {
@@ -1806,13 +1680,13 @@
             colorLight: "#ffffff",
             correctLevel: QRCode.CorrectLevel.M
           });
-          qrCaption.textContent = "Scan with tablet camera to join room " + formatRoomCode(roomCode);
+          qrCaption.textContent = "Scan with tablet camera to join room " + roomCode;
         } else {
           qrContainer.textContent = "QR unavailable offline";
           qrContainer.style.color = "#0f172a";
           qrContainer.style.fontWeight = "700";
           qrContainer.style.textAlign = "center";
-          qrCaption.textContent = "Open Join Game on the tablet and enter " + formatRoomCode(roomCode);
+          qrCaption.textContent = "Open Join Game on the tablet and enter " + roomCode;
         }
       }
 
@@ -1831,55 +1705,25 @@
               detachRoomListener();
               clearSession();
               showScreen("lobby");
-              showMessage("Room " + formatRoomCode(roomCode) + " is no longer active.", "info");
+              showMessage("Room " + roomCode + " is no longer active.", "info");
               return;
             }
             handleRoomUpdate(snap.val());
           },
           (err) => {
-            detachRoomListener();
-            clearSession();
-            showScreen("lobby");
-            if (err && err.code === "PERMISSION_DENIED") {
-              showMessage("Room session has ended or access is no longer valid.", "info");
-            } else {
-              showMessage("Connection interrupted. Please rejoin or host a new room.", "error");
-            }
+            showMessage("Database read error: " + (err.message || "Check Firebase rules."), "error");
           }
         );
       }
 
       function handleRoomUpdate(data) {
         if (!data || !activeRoomCode || !activePlayerRole) return;
-
-        // Verify this device actually owns the seat it expects
-        if (activePlayerRole === 1 && data.hostUid !== currentUid) {
-          detachRoomListener();
-          clearSession();
-          showScreen("lobby");
-          showMessage("Room session expired. Start a new room to continue.", "info");
-          return;
-        }
-        if (activePlayerRole === 2 && data.guestUid !== currentUid) {
-          detachRoomListener();
-          clearSession();
-          showScreen("lobby");
-          showMessage("Room session expired. Join or host a new room.", "info");
-          return;
-        }
-
-        const boardStr = normalizeBoard(data.board);
-        if (hasFloatingDisc(boardStr)) {
-          showMessage("Invalid board state received. Start a new room if this persists.", "error");
-          return;
-        }
-
         latestRoomData = data;
 
         // Still waiting for Player 2
         if (!data.guestJoined) {
           if (activePlayerRole === 1) {
-            hostRoomCodeEl.textContent = formatRoomCode(activeRoomCode);
+            hostRoomCodeEl.textContent = activeRoomCode;
             hostWaitingNote.textContent = "Waiting for Player 2 (Yellow) to join...";
             if (activeScreen !== "host") {
               renderQrCode(activeRoomCode);
@@ -1896,11 +1740,11 @@
           showScreen("game");
         }
 
+        const boardStr = normalizeBoard(data.board);
         const currentTurn = Number(data.turn) === 2 ? 2 : 1;
-        const winner = [0, 1, 2, 3].includes(Number(data.winner)) ? Number(data.winner) : 0;
-        const moveCount = Number.isInteger(Number(data.moveCount)) ? Number(data.moveCount) : 0;
-        const rawLastMove = Number(data.lastMove);
-        const lastMove = Number.isInteger(rawLastMove) && rawLastMove >= 0 && rawLastMove < ROWS * COLS ? rawLastMove : -1;
+        const winner = Number(data.winner) || 0; // 0=playing, 1=P1, 2=P2, 3=draw
+        const moveCount = Number(data.moveCount) || 0;
+        const lastMove = typeof data.lastMove === "number" ? data.lastMove : -1;
         const winCells = new Set(parseWinCells(data.winCells));
         const scores = data.scores || { p1: 0, p2: 0 };
 
@@ -1908,11 +1752,12 @@
         const isNewMove = lastRenderedMoveCount !== -1 && moveCount > lastRenderedMoveCount;
         const isNewGameOver = winner !== 0 && lastRenderedWinner === 0 && lastRenderedMoveCount !== -1;
 
-        metaRoom.textContent = "Room: " + formatRoomCode(activeRoomCode);
+        // Meta & Scoreboard
+        metaRoom.textContent = "Room: " + activeRoomCode;
         metaRole.textContent =
           activePlayerRole === 1 ? "You: Red (Player 1)" : "You: Yellow (Player 2)";
-        scoreP1El.textContent = String(safeScore(scores.p1));
-        scoreP2El.textContent = String(safeScore(scores.p2));
+        scoreP1El.textContent = String(Number(scores.p1) || 0);
+        scoreP2El.textContent = String(Number(scores.p2) || 0);
 
         // Turn / Result Banner
         turnBanner.classList.remove("active-p1", "active-p2", "win-state");
@@ -1953,8 +1798,10 @@
           }
         }
 
+        // Update board interactivity classes
         boardEl.classList.toggle("my-turn", isMyTurn);
 
+        // Update 7 Column Buttons
         for (let c = 0; c < COLS; c++) {
           const btn = colButtons[c];
           const hasSpace = getLowestEmptyRow(boardStr, c) !== -1;
@@ -1971,6 +1818,7 @@
           );
         }
 
+        // Update 42 Board Cells
         const cellPx = parseFloat(getComputedStyle(boardUnit).getPropertyValue("--cell")) || 64;
         const gapPx = parseFloat(getComputedStyle(boardUnit).getPropertyValue("--gap")) || 8;
 
@@ -1987,7 +1835,7 @@
 
           const existingDisc = cell.firstElementChild;
           if (val === "0") {
-            if (existingDisc) cell.replaceChildren();
+            if (existingDisc) cell.innerHTML = "";
           } else {
             const neededClass = val === "1" ? "p1" : "p2";
             if (!existingDisc || !existingDisc.classList.contains(neededClass)) {
@@ -2002,14 +1850,16 @@
                 disc.classList.add("dropping");
               }
 
-              cell.replaceChildren(disc);
+              cell.innerHTML = "";
+              cell.appendChild(disc);
             }
           }
         }
 
         renderPreview();
 
-        if (isNewMove && lastMove !== -1) {
+        // Audio & Focus cues on state transitions
+        if (isNewMove) {
           const moverWasMe = Number(boardStr[lastMove]) === activePlayerRole;
           playDropSound(moverWasMe);
         }
@@ -2036,7 +1886,6 @@
       /* ==================== DROP DISC ==================== */
       async function attemptDrop(col) {
         if (!currentRoomRef || !activePlayerRole || !latestRoomData || isDropping) return;
-        if (!Number.isInteger(col) || col < 0 || col >= COLS) return;
         if ((Number(latestRoomData.winner) || 0) !== 0) return;
         if (Number(latestRoomData.turn) !== activePlayerRole) return;
 
@@ -2063,37 +1912,32 @@
               curBoard.slice(moveIdx + 1);
 
             const winCells = findWinningCells(nextBoard, activePlayerRole);
-            const scores = {
-              p1: safeScore(current.scores && current.scores.p1),
-              p2: safeScore(current.scores && current.scores.p2)
-            };
+            const scores = current.scores || { p1: 0, p2: 0 };
 
             current.board = nextBoard;
             current.lastMove = moveIdx;
             current.moveCount = (Number(current.moveCount) || 0) + 1;
-            current.lastUpdated = firebase.database.ServerValue.TIMESTAMP;
+            current.lastUpdated = Date.now();
 
             if (winCells.length >= 4) {
               current.winner = activePlayerRole;
               current.winCells = winCells.join(",");
-              if (activePlayerRole === 1) scores.p1 += 1;
-              else scores.p2 += 1;
+              if (activePlayerRole === 1) scores.p1 = (Number(scores.p1) || 0) + 1;
+              else scores.p2 = (Number(scores.p2) || 0) + 1;
               current.scores = scores;
             } else if (!nextBoard.includes("0")) {
               current.winner = 3; // Draw
               current.winCells = "";
-              current.scores = scores;
             } else {
               current.winner = 0;
               current.winCells = "";
               current.turn = activePlayerRole === 1 ? 2 : 1;
-              current.scores = scores;
             }
 
             return current;
           });
         } catch (err) {
-          showMessage("Could not drop disc. Please try again.", "error");
+          showMessage("Could not drop disc: " + (err.message || "Try again."), "error");
         } finally {
           isDropping = false;
           if (latestRoomData) handleRoomUpdate(latestRoomData);
@@ -2102,17 +1946,13 @@
 
       /* ==================== PLAY AGAIN (REMATCH) ==================== */
       btnPlayAgain.addEventListener("click", async () => {
-        if (!currentRoomRef || !latestRoomData || isBusy) return;
-        if ((Number(latestRoomData.winner) || 0) === 0) return;
-
+        if (!currentRoomRef || isBusy) return;
         isBusy = true;
         btnPlayAgain.disabled = true;
 
         try {
           await currentRoomRef.transaction((current) => {
             if (!current) return current;
-            if ((Number(current.winner) || 0) === 0) return;
-
             const prevStarter = Number(current.startingPlayer) === 2 ? 2 : 1;
             const nextStarter = prevStarter === 1 ? 2 : 1;
 
@@ -2123,11 +1963,11 @@
             current.winCells = "";
             current.lastMove = -1;
             current.moveCount = 0;
-            current.lastUpdated = firebase.database.ServerValue.TIMESTAMP;
+            current.lastUpdated = Date.now();
             return current;
           });
         } catch (err) {
-          showMessage("Could not start rematch. Please try again.", "error");
+          showMessage("Could not start rematch: " + (err.message || "Try again."), "error");
         } finally {
           isBusy = false;
           btnPlayAgain.disabled = false;
@@ -2138,6 +1978,7 @@
       document.addEventListener("keydown", (e) => {
         if (activeScreen !== "game") return;
 
+        // Arrow keys step cleanly across open columns
         if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
           const enabledCols = colButtons.filter((b) => !b.disabled);
           if (!enabledCols.length) return;
@@ -2154,6 +1995,7 @@
           return;
         }
 
+        // Number keys 1-7 drop directly into that column
         if (e.key >= "1" && e.key <= "7") {
           const colIdx = Number(e.key) - 1;
           if (!colButtons[colIdx].disabled) {
@@ -2164,55 +2006,58 @@
       });
 
       /* ==================== HOST FLOW ==================== */
+      function generateFourDigitCode() {
+        return String(Math.floor(1000 + Math.random() * 9000));
+      }
+
       async function createHostRoom() {
-        if (!firebaseReady || !currentUid || isBusy) return;
+        if (!firebaseReady || isBusy) return;
         isBusy = true;
         clearMessage();
         btnHost.disabled = true;
 
         try {
           let chosenCode = null;
+          const twoHoursMs = 2 * 60 * 60 * 1000;
 
-          for (let attempt = 0; attempt < 10; attempt++) {
-            const candidate = generateRoomCode();
-            try {
-              await db.ref("rooms/" + candidate).set({
-                createdAt: firebase.database.ServerValue.TIMESTAMP,
-                lastUpdated: firebase.database.ServerValue.TIMESTAMP,
-                hostUid: currentUid,
-                guestUid: "",
-                hostJoined: true,
-                guestJoined: false,
-                board: EMPTY_BOARD,
-                turn: 1,
-                startingPlayer: 1,
-                winner: 0,
-                winCells: "",
-                lastMove: -1,
-                moveCount: 0,
-                scores: { p1: 0, p2: 0 }
-              });
+          for (let attempt = 0; attempt < 8; attempt++) {
+            const candidate = generateFourDigitCode();
+            const snap = await db.ref("rooms/" + candidate).once("value");
+            if (!snap.exists()) {
               chosenCode = candidate;
               break;
-            } catch (writeErr) {
-              if (writeErr && writeErr.code === "PERMISSION_DENIED") {
-                continue; // Active room exists on this code; try another
-              }
-              throw writeErr;
+            }
+            const existing = snap.val();
+            if (!existing || !existing.lastUpdated || Date.now() - existing.lastUpdated > twoHoursMs) {
+              chosenCode = candidate;
+              break;
             }
           }
 
-          if (!chosenCode) {
-            showMessage("Could not create a room. Check your Firebase rules and Anonymous Auth settings.", "error");
-            return;
-          }
+          if (!chosenCode) chosenCode = generateFourDigitCode();
 
-          hostRoomCodeEl.textContent = formatRoomCode(chosenCode);
+          const now = Date.now();
+          await db.ref("rooms/" + chosenCode).set({
+            createdAt: now,
+            lastUpdated: now,
+            hostJoined: true,
+            guestJoined: false,
+            board: EMPTY_BOARD,
+            turn: 1,
+            startingPlayer: 1,
+            winner: 0,
+            winCells: "",
+            lastMove: -1,
+            moveCount: 0,
+            scores: { p1: 0, p2: 0 }
+          });
+
+          hostRoomCodeEl.textContent = chosenCode;
           renderQrCode(chosenCode);
           showScreen("host");
           subscribeToRoom(chosenCode, 1);
         } catch (err) {
-          showMessage("Could not create room. Check your connection and try again.", "error");
+          showMessage("Could not create room: " + (err.message || "Check Firebase rules."), "error");
         } finally {
           btnHost.disabled = false;
           isBusy = false;
@@ -2241,7 +2086,7 @@
           slot.textContent = char || "\u2013";
           slot.classList.toggle("filled", Boolean(char));
         });
-        keyJoin.disabled = enteredCode.length !== CODE_LENGTH;
+        keyJoin.disabled = enteredCode.length !== 4;
         keyDelete.disabled = enteredCode.length === 0;
       }
 
@@ -2267,7 +2112,7 @@
         if (!btn || btn.disabled) return;
 
         if (btn.dataset.digit !== undefined) {
-          if (enteredCode.length < CODE_LENGTH) {
+          if (enteredCode.length < 4) {
             enteredCode += btn.dataset.digit;
             updateKeypadDisplay();
           }
@@ -2283,7 +2128,7 @@
         if (activeScreen !== "join") return;
         if (e.key >= "0" && e.key <= "9") {
           e.preventDefault();
-          if (enteredCode.length < CODE_LENGTH) {
+          if (enteredCode.length < 4) {
             enteredCode += e.key;
             updateKeypadDisplay();
           }
@@ -2292,7 +2137,7 @@
           enteredCode = enteredCode.slice(0, -1);
           updateKeypadDisplay();
         } else if (e.key === "Enter" && document.activeElement.tagName !== "BUTTON") {
-          if (enteredCode.length === CODE_LENGTH) {
+          if (enteredCode.length === 4) {
             e.preventDefault();
             joinRoomByCode(enteredCode);
           }
@@ -2300,16 +2145,10 @@
       });
 
       async function joinRoomByCode(code, isAutoFromQr = false) {
-        if (!firebaseReady || !currentUid || isBusy) return;
-
-        if (Date.now() < joinCooldownUntil) {
-          showMessage("Please wait a moment before trying another code.", "info");
-          return;
-        }
-
+        if (!firebaseReady || isBusy) return;
         const cleanCode = String(code || "").replace(/\D/g, "");
-        if (!CODE_REGEX.test(cleanCode)) {
-          showMessage("Please enter a " + CODE_LENGTH + "-digit room code.", "error");
+        if (cleanCode.length !== 4) {
+          showMessage("Please enter a 4-digit room code.", "error");
           return;
         }
 
@@ -2319,59 +2158,37 @@
 
         try {
           const roomRef = db.ref("rooms/" + cleanCode);
+          const snap = await roomRef.once("value");
 
-          try {
-            // Atomic server-validated seat claim (no pre-read needed)
-            await roomRef.update({
-              guestUid: currentUid,
-              guestJoined: true,
-              lastUpdated: firebase.database.ServerValue.TIMESTAMP
-            });
-            failedJoinAttempts = 0;
-            stripRoomFromUrl();
-            subscribeToRoom(cleanCode, 2);
-            return;
-          } catch (updateErr) {
-            // Check if this device is already seated in that room (rejoin case)
-            if (updateErr && updateErr.code === "PERMISSION_DENIED") {
-              try {
-                const snap = await roomRef.once("value");
-                if (snap.exists()) {
-                  const existing = snap.val();
-                  if (existing.guestUid === currentUid) {
-                    failedJoinAttempts = 0;
-                    stripRoomFromUrl();
-                    subscribeToRoom(cleanCode, 2);
-                    return;
-                  }
-                  if (existing.hostUid === currentUid) {
-                    showMessage("This device is already hosting room " + formatRoomCode(cleanCode) + ".", "info");
-                    stripRoomFromUrl();
-                    subscribeToRoom(cleanCode, 1);
-                    return;
-                  }
-                }
-              } catch (_) {}
-
-              failedJoinAttempts += 1;
-              if (failedJoinAttempts >= 5) {
-                joinCooldownUntil = Date.now() + 3000;
-                failedJoinAttempts = 0;
-              }
-              showMessage(
-                "Could not join room " + formatRoomCode(cleanCode) + ". Check the code or ask your partner to host a new game.",
-                "error"
-              );
-              if (isAutoFromQr) {
-                stripRoomFromUrl();
-                showScreen("join");
-              }
-              return;
+          if (!snap.exists()) {
+            showMessage("Room " + cleanCode + " was not found. Check the code and try again.", "error");
+            if (isAutoFromQr) {
+              stripRoomQueryParam();
+              showScreen("join");
             }
-            throw updateErr;
+            return;
           }
+
+          const existing = snap.val() || {};
+          const patch = {
+            guestJoined: true,
+            lastUpdated: Date.now()
+          };
+          if (!existing.board) {
+            patch.board = EMPTY_BOARD;
+            patch.winner = 0;
+            patch.winCells = "";
+            patch.lastMove = -1;
+            patch.moveCount = 0;
+            patch.startingPlayer = 1;
+            patch.scores = { p1: 0, p2: 0 };
+          }
+
+          await roomRef.update(patch);
+          stripRoomQueryParam();
+          subscribeToRoom(cleanCode, 2);
         } catch (err) {
-          showMessage("Could not join room. Check your connection and try again.", "error");
+          showMessage("Could not join room: " + (err.message || "Check connection."), "error");
         } finally {
           isBusy = false;
           updateKeypadDisplay();
@@ -2404,14 +2221,18 @@
 
       /* ==================== BOOT ==================== */
       async function boot() {
-        buildDigitSlots();
         buildBoardDOM();
         updateKeypadDisplay();
+        if (!initFirebase()) return;
 
-        const ready = await initFirebase();
-        if (!ready) return;
-
-        const urlRoom = readRoomCodeFromUrl();
+        let urlRoom = null;
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const candidate = params.get("room");
+          if (candidate && /^\d{4}$/.test(candidate)) {
+            urlRoom = candidate;
+          }
+        } catch (_) {}
 
         let savedRoom = null;
         let savedRole = null;
@@ -2422,7 +2243,7 @@
 
         if (urlRoom) {
           if (savedRoom === urlRoom && (savedRole === "1" || savedRole === "2")) {
-            stripRoomFromUrl();
+            stripRoomQueryParam();
             await attemptAutoRejoin(savedRoom, Number(savedRole));
           } else {
             await joinRoomByCode(urlRoom, true);
@@ -2430,7 +2251,7 @@
           return;
         }
 
-        if (savedRoom && CODE_REGEX.test(savedRoom) && (savedRole === "1" || savedRole === "2")) {
+        if (savedRoom && /^\d{4}$/.test(savedRoom) && (savedRole === "1" || savedRole === "2")) {
           await attemptAutoRejoin(savedRoom, Number(savedRole));
           return;
         }
@@ -2444,24 +2265,14 @@
           if (!snap.exists()) {
             clearSession();
             showScreen("lobby");
-            showMessage("Previous room " + formatRoomCode(roomCode) + " has ended.", "info");
-            return;
-          }
-          const data = snap.val();
-          const isValidSeat =
-            (playerRole === 1 && data.hostUid === currentUid) ||
-            (playerRole === 2 && data.guestUid === currentUid);
-
-          if (!isValidSeat) {
-            clearSession();
-            showScreen("lobby");
+            showMessage("Previous room " + roomCode + " has ended.", "info");
             return;
           }
           subscribeToRoom(roomCode, playerRole);
         } catch (err) {
           clearSession();
           showScreen("lobby");
-          showMessage("Previous room " + formatRoomCode(roomCode) + " has ended.", "info");
+          showMessage("Could not rejoin room " + roomCode + ".", "error");
         }
       }
 
