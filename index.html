@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta
     http-equiv="Content-Security-Policy"
     content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://cdnjs.cloudflare.com https://*.firebasedatabase.app https://*.firebaseio.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebase.googleapis.com https://firebaseinstallations.googleapis.com; frame-src 'self' https://*.firebasedatabase.app https://*.firebaseio.com https://two-device-test.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'none';"
@@ -48,6 +48,8 @@
       --btn-neutral-hover: #334155;
       --btn-danger-bg: #b91c1c;
       --btn-danger-hover: #dc2626;
+      --btn-gaze-active-bg: #7c3aed;
+      --btn-gaze-active-border: #c4b5fd;
 
       /* Connect 4 palette */
       --board-bg: #1e40af;
@@ -73,6 +75,8 @@
       --wait-banner-border: #64748b;
 
       --focus: #facc15;
+      --dwell-fill: rgba(250, 204, 21, 0.34);
+      --dwell-col-fill: rgba(250, 204, 21, 0.2);
       --error-bg: #7f1d1d;
       --error-border: #f87171;
       --info-bg: #1e3a8a;
@@ -95,6 +99,8 @@
       --btn-neutral-hover: #e2e8f0;
       --btn-danger-bg: #b91c1c;
       --btn-danger-hover: #991b1b;
+      --btn-gaze-active-bg: #6d28d9;
+      --btn-gaze-active-border: #4c1d95;
 
       --board-bg: #1d4ed8;
       --board-border: #1e3a8a;
@@ -112,6 +118,8 @@
       --wait-banner-border: #475569;
 
       --focus: #d97706;
+      --dwell-fill: rgba(217, 119, 6, 0.3);
+      --dwell-col-fill: rgba(217, 119, 6, 0.22);
       --error-bg: #fee2e2;
       --error-border: #b91c1c;
       --info-bg: #dbeafe;
@@ -136,17 +144,26 @@
     }
 
     button {
+      position: relative;
+      overflow: hidden;
       font-family: inherit;
       cursor: pointer;
       touch-action: manipulation;
       user-select: none;
       border-radius: 14px;
       border: 3px solid var(--border);
-      transition: transform 0.08s ease, background-color 0.12s ease, border-color 0.12s ease, opacity 0.12s ease;
+      transition: background-color 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease;
     }
 
+    /* Keep nested spans/labels from hijacking gaze or pointer hit-testing */
+    button > *,
+    button * {
+      pointer-events: none;
+    }
+
+    /* Visual feedback without shifting button geometry under a gaze cursor */
     button:active:not(:disabled) {
-      transform: scale(0.97);
+      box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.45);
     }
 
     button:focus-visible {
@@ -158,6 +175,25 @@
     button:disabled {
       opacity: 0.38;
       cursor: not-allowed;
+    }
+
+    /* Built-in Gaze Dwell Progress Overlay */
+    button.dwelling {
+      outline: 4px solid var(--focus);
+      outline-offset: 2px;
+      z-index: 9;
+    }
+
+    button.dwelling::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 100%;
+      width: var(--dwell-pct, 0%);
+      background: var(--dwell-fill);
+      box-shadow: inset 0 -6px 0 var(--focus);
+      pointer-events: none;
     }
 
     .app {
@@ -174,22 +210,23 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 8px 12px;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 14px;
       background: var(--surface);
       border-bottom: 2px solid var(--border);
-      min-height: 54px;
+      min-height: 64px;
     }
 
     .topbar-left {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       min-width: 0;
     }
 
     .app-title {
-      font-size: clamp(0.95rem, 2.2vw, 1.2rem);
+      font-size: clamp(0.95rem, 2.2vw, 1.25rem);
       font-weight: 900;
       margin: 0;
       white-space: nowrap;
@@ -201,9 +238,9 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 4px 10px;
+      padding: 5px 11px;
       border-radius: 999px;
-      font-size: 0.82rem;
+      font-size: 0.84rem;
       font-weight: 700;
       border: 2px solid var(--border);
       background: var(--surface-alt);
@@ -225,24 +262,31 @@
     .topbar-right {
       display: flex;
       align-items: center;
-      gap: 8px;
+      flex-wrap: wrap;
+      gap: 10px;
       flex-shrink: 0;
     }
 
     .small-btn {
-      min-height: 40px;
-      padding: 6px 12px;
-      font-size: clamp(0.82rem, 1.6vw, 0.92rem);
-      font-weight: 700;
+      min-height: 52px;
+      padding: 8px 14px;
+      font-size: clamp(0.84rem, 1.6vw, 0.96rem);
+      font-weight: 800;
       background: var(--btn-neutral-bg);
       color: var(--text);
-      border: 2px solid var(--border);
-      border-radius: 10px;
+      border: 3px solid var(--border);
+      border-radius: 12px;
       white-space: nowrap;
     }
 
     .small-btn:hover:not(:disabled) {
       background: var(--btn-neutral-hover);
+    }
+
+    .small-btn.gaze-on {
+      background: var(--btn-gaze-active-bg);
+      border-color: var(--btn-gaze-active-border);
+      color: #ffffff;
     }
 
     .small-btn.danger {
@@ -283,10 +327,11 @@
     }
 
     .message-dismiss {
-      min-height: 36px;
-      padding: 4px 12px;
-      font-size: 0.88rem;
-      font-weight: 700;
+      min-height: 48px;
+      min-width: 68px;
+      padding: 6px 16px;
+      font-size: 0.95rem;
+      font-weight: 800;
       background: rgba(0, 0, 0, 0.25);
       color: inherit;
       border: 2px solid currentColor;
@@ -503,9 +548,9 @@
     }
 
     .back-btn {
-      min-height: 54px;
-      padding: 10px 22px;
-      font-size: 1.05rem;
+      min-height: 60px;
+      padding: 12px 26px;
+      font-size: 1.08rem;
       font-weight: 800;
       background: var(--btn-neutral-bg);
       color: var(--text);
@@ -531,7 +576,7 @@
       align-items: center;
       gap: clamp(10px, 2dvh, 18px);
       width: 100%;
-      max-width: 560px;
+      max-width: 600px;
       margin: 0 auto;
     }
 
@@ -583,13 +628,13 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       grid-template-rows: repeat(4, 1fr);
-      gap: clamp(8px, 1.8vmin, 14px);
+      gap: clamp(10px, 2vmin, 16px);
     }
 
     .key-btn {
       width: 100%;
       height: 100%;
-      min-height: 54px;
+      min-height: 58px;
       font-size: clamp(1.5rem, 4.5vmin, 2.4rem);
       font-weight: 900;
       background: var(--btn-neutral-bg);
@@ -720,8 +765,8 @@
 
     .play-again-btn {
       flex: 0 0 auto;
-      min-height: 52px;
-      padding: 10px clamp(16px, 3vw, 28px);
+      min-height: 58px;
+      padding: 10px clamp(18px, 3vw, 30px);
       font-size: clamp(1rem, 2.2vw, 1.35rem);
       font-weight: 900;
       background: #ffffff;
@@ -751,35 +796,57 @@
       --gap: 8px;
       --pad: 12px;
       --drop-h: 56px;
-      display: flex;
+      position: relative;
+      display: inline-flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
+      padding-top: calc(var(--drop-h) + 8px);
     }
 
+    /* Full-height 7-column semantic button overlay aligned directly over the 7 board columns */
     .col-controls {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: calc(4px + var(--pad));
+      right: calc(4px + var(--pad));
+      z-index: 5;
       display: grid;
       grid-template-columns: repeat(7, var(--cell));
       gap: var(--gap);
-      padding: 0 var(--pad);
     }
 
     .col-btn {
-      width: var(--cell);
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
+      background: transparent;
+      border: 3px solid transparent;
+      border-radius: 16px;
+      color: var(--text);
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    /* Visual drop cap at the top of each full-height column button */
+    .col-cap {
+      width: 100%;
       height: var(--drop-h);
       min-height: 44px;
-      padding: 2px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 1px;
+      gap: 2px;
       background: var(--surface);
       color: var(--text);
       border: 3px solid var(--border);
-      border-radius: 14px;
-      font-weight: 900;
-      line-height: 1;
+      border-radius: 13px;
+      transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
     }
 
     .col-btn .col-num {
@@ -791,24 +858,48 @@
       opacity: 0.88;
     }
 
+    /* Active column highlight (no transform/position shift so gaze dwell stays rock-solid) */
     .col-btn.can-drop-p1:hover:not(:disabled),
     .col-btn.can-drop-p1:focus-visible:not(:disabled),
-    .col-btn.can-drop-p1.is-hovered:not(:disabled) {
+    .col-btn.can-drop-p1.is-hovered:not(:disabled),
+    .col-btn.can-drop-p1.dwelling:not(:disabled) {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: var(--p1-light);
+    }
+
+    .col-btn.can-drop-p1:hover:not(:disabled) .col-cap,
+    .col-btn.can-drop-p1:focus-visible:not(:disabled) .col-cap,
+    .col-btn.can-drop-p1.is-hovered:not(:disabled) .col-cap,
+    .col-btn.can-drop-p1.dwelling:not(:disabled) .col-cap {
       background: var(--p1-color);
       border-color: var(--p1-light);
       color: #ffffff;
-      transform: translateY(2px);
     }
 
     .col-btn.can-drop-p2:hover:not(:disabled),
     .col-btn.can-drop-p2:focus-visible:not(:disabled),
-    .col-btn.can-drop-p2.is-hovered:not(:disabled) {
+    .col-btn.can-drop-p2.is-hovered:not(:disabled),
+    .col-btn.can-drop-p2.dwelling:not(:disabled) {
+      background: rgba(250, 204, 21, 0.16);
+      border-color: var(--p2-color);
+    }
+
+    .col-btn.can-drop-p2:hover:not(:disabled) .col-cap,
+    .col-btn.can-drop-p2:focus-visible:not(:disabled) .col-cap,
+    .col-btn.can-drop-p2.is-hovered:not(:disabled) .col-cap,
+    .col-btn.can-drop-p2.dwelling:not(:disabled) .col-cap {
       background: var(--p2-color);
       border-color: var(--p2-dark);
       color: #0f172a;
-      transform: translateY(2px);
     }
 
+    /* Dwell progress fill on full-height columns: subtle over discs + clear bottom bar */
+    .col-btn.dwelling::after {
+      background: var(--dwell-col-fill);
+      box-shadow: inset 0 -8px 0 var(--focus);
+    }
+
+    /* Visual board sits underneath full-column buttons without stealing gaze or pointer hits */
     .c4-board {
       display: grid;
       grid-template-columns: repeat(7, var(--cell));
@@ -820,6 +911,7 @@
       border-radius: 22px;
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.38), inset 0 2px 0 rgba(255, 255, 255, 0.2);
       position: relative;
+      pointer-events: none;
     }
 
     .c4-cell {
@@ -832,11 +924,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      cursor: default;
-    }
-
-    .c4-board.my-turn .c4-cell.col-open {
-      cursor: pointer;
+      pointer-events: none;
     }
 
     .c4-cell.preview-p1::before,
@@ -978,6 +1066,18 @@
     .mini-dot.p1 { background: var(--p1-color); }
     .mini-dot.p2 { background: var(--p2-color); border: 1px solid #854d0e; }
 
+    @media (max-width: 640px) {
+      .topbar {
+        padding: 8px 10px;
+        gap: 8px;
+      }
+      .small-btn {
+        min-height: 44px;
+        padding: 6px 10px;
+        font-size: 0.82rem;
+      }
+    }
+
     @media (max-width: 520px) {
       .app-title {
         display: none;
@@ -1005,6 +1105,9 @@
       </div>
 
       <div class="topbar-right">
+        <button type="button" class="small-btn" id="gaze-btn" aria-label="Cycle eye gaze dwell time">
+          Gaze: Off
+        </button>
         <button type="button" class="small-btn" id="sound-btn" aria-label="Toggle sound effects">
           Sound: On
         </button>
@@ -1109,10 +1212,10 @@
 
           <div class="board-stage" id="board-stage">
             <div class="board-unit" id="board-unit">
-              <!-- 7 Column Drop Buttons (the only board controls in Tab order) -->
+              <!-- 7 Full-Height Column Drop Buttons (the only board controls in Tab & Gaze order) -->
               <div class="col-controls" id="col-controls" role="group" aria-label="Choose a column to drop your disc"></div>
-              <!-- 7 x 6 Visual Board Grid -->
-              <div class="c4-board" id="c4-board" aria-label="Connect 4 board"></div>
+              <!-- 7 x 6 Visual Board Grid (pointer-events: none) -->
+              <div class="c4-board" id="c4-board" aria-hidden="true"></div>
             </div>
           </div>
 
@@ -1139,6 +1242,10 @@
       const CODE_LENGTH = 6; // Keep in sync with Firebase rules regex ^[0-9]{6}$
       const CODE_REGEX = new RegExp("^\\d{" + CODE_LENGTH + "}$");
       const EMPTY_BOARD = "0".repeat(ROWS * COLS);
+      const DWELL_OPTIONS = [0, 800, 1200, 1800];
+      const DWELL_LEAVE_GRACE_MS = 180;
+      const DWELL_COOLDOWN_MS = 500;
+      const LEAVE_CONFIRM_TIMEOUT_MS = 8000;
 
       /* ==================== STATE ==================== */
       let db = null;
@@ -1161,6 +1268,17 @@
       let isDropping = false;
       let soundEnabled = true;
 
+      /* Input-mode & Eye-Gaze Dwell state */
+      let lastInputWasKeyboard = false;
+      let dwellMs = 0;
+      let dwellTarget = null;
+      let dwellLockedTarget = null;
+      let dwellStart = 0;
+      let dwellRaf = null;
+      let leaveGraceTimer = null;
+      let unlockGraceTimer = null;
+      let dwellCooldownUntil = 0;
+
       /* ==================== ELEMENTS ==================== */
       const screens = {
         lobby: document.getElementById("screen-lobby"),
@@ -1171,6 +1289,7 @@
 
       const connDot = document.getElementById("conn-dot");
       const connText = document.getElementById("conn-text");
+      const gazeBtn = document.getElementById("gaze-btn");
       const soundBtn = document.getElementById("sound-btn");
       const themeBtn = document.getElementById("theme-btn");
       const leaveBtn = document.getElementById("leave-btn");
@@ -1215,6 +1334,188 @@
       const colButtons = [];
       const cellEls = [];
       const digitSlots = [];
+
+      /* ==================== INPUT TRACKING & SAFE FOCUS ==================== */
+      document.addEventListener(
+        "keydown",
+        (e) => {
+          if (
+            e.key === "Tab" ||
+            e.key === "ArrowLeft" ||
+            e.key === "ArrowRight" ||
+            e.key === "ArrowUp" ||
+            e.key === "ArrowDown" ||
+            e.key === "Enter" ||
+            e.key === " "
+          ) {
+            lastInputWasKeyboard = true;
+          }
+          cancelDwell();
+        },
+        true
+      );
+
+      document.addEventListener(
+        "pointerdown",
+        (e) => {
+          lastInputWasKeyboard = false;
+          cancelDwell();
+          // Prevent dwell from firing right after a manual mouse click on the same button
+          const btn = e.target && e.target.closest ? e.target.closest("button") : null;
+          if (btn && e.pointerType !== "touch") {
+            dwellLockedTarget = btn;
+          }
+        },
+        true
+      );
+
+      document.addEventListener(
+        "pointermove",
+        () => {
+          lastInputWasKeyboard = false;
+        },
+        true
+      );
+
+      function safeFocus(el) {
+        if (lastInputWasKeyboard && el && !el.disabled && !el.hidden) {
+          el.focus({ preventScroll: true });
+        }
+      }
+
+      /* ==================== BUILT-IN GAZE DWELL CONTROLLER ==================== */
+      function cancelDwell() {
+        if (leaveGraceTimer) {
+          clearTimeout(leaveGraceTimer);
+          leaveGraceTimer = null;
+        }
+        if (dwellRaf) {
+          cancelAnimationFrame(dwellRaf);
+          dwellRaf = null;
+        }
+        if (dwellTarget) {
+          dwellTarget.style.removeProperty("--dwell-pct");
+          dwellTarget.classList.remove("dwelling");
+          dwellTarget = null;
+        }
+      }
+
+      function resetDwellLock() {
+        if (unlockGraceTimer) {
+          clearTimeout(unlockGraceTimer);
+          unlockGraceTimer = null;
+        }
+        dwellLockedTarget = null;
+      }
+
+      function applyDwellPref(ms) {
+        dwellMs = DWELL_OPTIONS.includes(ms) ? ms : 0;
+        cancelDwell();
+        resetDwellLock();
+
+        if (dwellMs === 0) {
+          gazeBtn.textContent = "Gaze: Off";
+          gazeBtn.classList.remove("gaze-on");
+          gazeBtn.setAttribute("aria-pressed", "false");
+        } else {
+          gazeBtn.textContent = "Gaze: " + (dwellMs / 1000).toFixed(1) + "s";
+          gazeBtn.classList.add("gaze-on");
+          gazeBtn.setAttribute("aria-pressed", "true");
+        }
+
+        try {
+          localStorage.setItem("c4DwellMs", String(dwellMs));
+        } catch (_) {}
+      }
+
+      gazeBtn.addEventListener("click", () => {
+        const idx = DWELL_OPTIONS.indexOf(dwellMs);
+        const nextMs = DWELL_OPTIONS[(idx + 1) % DWELL_OPTIONS.length];
+        applyDwellPref(nextMs);
+        // Lock the gaze button itself until gaze leaves so staring doesn't endlessly cycle it
+        dwellLockedTarget = gazeBtn;
+      });
+
+      document.addEventListener("pointerover", (e) => {
+        if (!dwellMs) return;
+        // Ignore touch so tapping on tablets never triggers lingering synthetic hover dwell
+        if (e.pointerType === "touch") return;
+
+        const btn = e.target && e.target.closest ? e.target.closest("button:not(:disabled)") : null;
+        if (!btn) return;
+
+        if (leaveGraceTimer && btn === dwellTarget) {
+          clearTimeout(leaveGraceTimer);
+          leaveGraceTimer = null;
+          return;
+        }
+
+        if (btn === dwellLockedTarget) {
+          if (unlockGraceTimer) {
+            clearTimeout(unlockGraceTimer);
+            unlockGraceTimer = null;
+          }
+          return;
+        }
+
+        if (btn === dwellTarget) return;
+
+        cancelDwell();
+        if (Date.now() < dwellCooldownUntil) return;
+
+        dwellTarget = btn;
+        dwellStart = performance.now();
+        btn.classList.add("dwelling");
+
+        const tick = (now) => {
+          if (!dwellTarget || dwellTarget.disabled || !dwellTarget.isConnected || dwellTarget.hidden) {
+            cancelDwell();
+            return;
+          }
+
+          const pct = Math.min(100, ((now - dwellStart) / dwellMs) * 100);
+          dwellTarget.style.setProperty("--dwell-pct", pct + "%");
+
+          if (pct >= 100) {
+            const targetToClick = dwellTarget;
+            cancelDwell();
+            dwellLockedTarget = targetToClick;
+            dwellCooldownUntil = Date.now() + DWELL_COOLDOWN_MS;
+            targetToClick.click();
+            return;
+          }
+          dwellRaf = requestAnimationFrame(tick);
+        };
+
+        dwellRaf = requestAnimationFrame(tick);
+      });
+
+      document.addEventListener("pointerout", (e) => {
+        if (e.pointerType === "touch") return;
+        const leaving = e.target && e.target.closest ? e.target.closest("button") : null;
+        if (!leaving) return;
+        if (e.relatedTarget && leaving.contains(e.relatedTarget)) return;
+
+        if (leaving === dwellTarget) {
+          if (leaveGraceTimer) clearTimeout(leaveGraceTimer);
+          leaveGraceTimer = setTimeout(() => {
+            cancelDwell();
+          }, DWELL_LEAVE_GRACE_MS);
+        }
+
+        if (leaving === dwellLockedTarget) {
+          if (unlockGraceTimer) clearTimeout(unlockGraceTimer);
+          unlockGraceTimer = setTimeout(() => {
+            dwellLockedTarget = null;
+            unlockGraceTimer = null;
+          }, DWELL_LEAVE_GRACE_MS);
+        }
+      });
+
+      window.addEventListener("blur", () => {
+        cancelDwell();
+        resetDwellLock();
+      });
 
       /* ==================== HELPERS ==================== */
       function formatRoomCode(code) {
@@ -1280,6 +1581,8 @@
         if (savedTheme === "light" || savedTheme === "dark") applyTheme(savedTheme);
         const savedSound = localStorage.getItem("c4Sound");
         if (savedSound === "off") applySoundPref(false);
+        const savedDwell = Number(localStorage.getItem("c4DwellMs"));
+        if (DWELL_OPTIONS.includes(savedDwell)) applyDwellPref(savedDwell);
       } catch (_) {}
 
       themeBtn.addEventListener("click", () => {
@@ -1380,21 +1683,27 @@
           btn.dataset.col = String(c);
           btn.setAttribute("aria-label", "Drop disc in column " + (c + 1));
 
+          const cap = document.createElement("span");
+          cap.className = "col-cap";
+          cap.setAttribute("aria-hidden", "true");
+
           const numSpan = document.createElement("span");
           numSpan.className = "col-num";
           numSpan.textContent = String(c + 1);
 
           const arrowSpan = document.createElement("span");
           arrowSpan.className = "col-arrow";
-          arrowSpan.setAttribute("aria-hidden", "true");
           arrowSpan.textContent = "\u25BC";
 
-          btn.appendChild(numSpan);
-          btn.appendChild(arrowSpan);
+          cap.appendChild(numSpan);
+          cap.appendChild(arrowSpan);
+          btn.appendChild(cap);
 
           btn.addEventListener("click", () => attemptDrop(c));
-          btn.addEventListener("mouseenter", () => setHoveredCol(c));
-          btn.addEventListener("mouseleave", () => clearHoveredCol(c));
+          btn.addEventListener("pointerenter", (e) => {
+            if (e.pointerType !== "touch") setHoveredCol(c);
+          });
+          btn.addEventListener("pointerleave", () => clearHoveredCol(c));
           btn.addEventListener("focus", () => setHoveredCol(c));
           btn.addEventListener("blur", () => clearHoveredCol(c));
 
@@ -1410,10 +1719,6 @@
             cell.dataset.col = String(c);
             cell.setAttribute("aria-hidden", "true");
 
-            cell.addEventListener("click", () => attemptDrop(c));
-            cell.addEventListener("mouseenter", () => setHoveredCol(c));
-            cell.addEventListener("mouseleave", () => clearHoveredCol(c));
-
             boardEl.appendChild(cell);
             cellEls.push(cell);
           }
@@ -1426,26 +1731,28 @@
         const h = boardStage.clientHeight;
         if (w < 40 || h < 40) return;
 
+        const minGap = w >= 600 ? 6 : 4;
+
         let cell = Math.floor(Math.min((w - 16) / 8.15, (h - 20) / 8.0));
         cell = Math.max(28, Math.min(cell, 108));
 
-        let gap = Math.max(4, Math.min(Math.round(cell * 0.12), 11));
+        let gap = Math.max(minGap, Math.min(Math.round(cell * 0.13), 12));
         let pad = Math.max(7, Math.min(Math.round(cell * 0.18), 16));
-        let dropH = Math.max(44, Math.min(Math.round(cell * 0.82), 68));
+        let dropH = Math.max(46, Math.min(Math.round(cell * 0.84), 70));
 
         let totalH = dropH + 8 + ROWS * cell + (ROWS - 1) * gap + 2 * pad + 8;
         while (totalH > h && cell > 24) {
           cell -= 1;
-          gap = Math.max(4, Math.min(Math.round(cell * 0.12), 11));
+          gap = Math.max(minGap, Math.min(Math.round(cell * 0.13), 12));
           pad = Math.max(6, Math.min(Math.round(cell * 0.18), 16));
-          dropH = Math.max(42, Math.min(Math.round(cell * 0.8), 68));
+          dropH = Math.max(44, Math.min(Math.round(cell * 0.82), 70));
           totalH = dropH + 8 + ROWS * cell + (ROWS - 1) * gap + 2 * pad + 8;
         }
 
         let totalW = COLS * cell + (COLS - 1) * gap + 2 * pad + 8;
         while (totalW > w && cell > 24) {
           cell -= 1;
-          gap = Math.max(4, Math.min(Math.round(cell * 0.12), 11));
+          gap = Math.max(4, Math.min(Math.round(cell * 0.12), 12));
           pad = Math.max(6, Math.min(Math.round(cell * 0.18), 16));
           totalW = COLS * cell + (COLS - 1) * gap + 2 * pad + 8;
         }
@@ -1601,6 +1908,9 @@
 
       function showScreen(name) {
         activeScreen = name;
+        cancelDwell();
+        resetDwellLock();
+
         Object.entries(screens).forEach(([key, el]) => {
           el.classList.toggle("active", key === name);
         });
@@ -1609,12 +1919,12 @@
 
         requestAnimationFrame(() => {
           if (name === "lobby") {
-            btnHost.focus({ preventScroll: true });
+            safeFocus(btnHost);
           } else if (name === "host") {
-            btnHostCancel.focus({ preventScroll: true });
+            safeFocus(btnHostCancel);
           } else if (name === "join") {
             const firstKey = keypad.querySelector('[data-digit="1"]');
-            if (firstKey) firstKey.focus({ preventScroll: true });
+            safeFocus(firstKey);
           } else if (name === "game") {
             fitBoardToStage();
             focusFirstAvailableColumn();
@@ -1625,11 +1935,11 @@
       function focusFirstAvailableColumn() {
         if (!latestRoomData) return;
         if ((Number(latestRoomData.winner) || 0) !== 0) {
-          btnPlayAgain.focus({ preventScroll: true });
+          safeFocus(btnPlayAgain);
           return;
         }
         const firstEnabled = colButtons.find((b) => !b.disabled);
-        if (firstEnabled) firstEnabled.focus({ preventScroll: true });
+        safeFocus(firstEnabled);
       }
 
       /* ==================== SESSION STORAGE & URL ==================== */
@@ -1925,7 +2235,7 @@
             turnDiscBadge.classList.add(activePlayerRole === 1 ? "p1" : "p2");
             turnBannerMain.textContent =
               activePlayerRole === 1 ? "YOUR TURN (RED)" : "YOUR TURN (YELLOW)";
-            turnBannerSub.textContent = "Tap a column 1\u20137 to drop your disc";
+            turnBannerSub.textContent = "Choose any column 1\u20137 to drop your disc";
           } else {
             turnDiscBadge.classList.add(currentTurn === 1 ? "p1" : "p2");
             turnBannerMain.textContent = "WAIT FOR PARTNER";
@@ -1953,8 +2263,6 @@
           }
         }
 
-        boardEl.classList.toggle("my-turn", isMyTurn);
-
         for (let c = 0; c < COLS; c++) {
           const btn = colButtons[c];
           const hasSpace = getLowestEmptyRow(boardStr, c) !== -1;
@@ -1977,11 +2285,8 @@
         for (let idx = 0; idx < ROWS * COLS; idx++) {
           const cell = cellEls[idx];
           const val = boardStr[idx];
-          const col = idx % COLS;
           const row = Math.floor(idx / COLS);
-          const colHasSpace = getLowestEmptyRow(boardStr, col) !== -1;
 
-          cell.classList.toggle("col-open", isMyTurn && colHasSpace);
           cell.classList.toggle("last-move", idx === lastMove && val !== "0");
           cell.classList.toggle("win-cell", winCells.has(idx));
 
@@ -2020,7 +2325,7 @@
           } else {
             playWinSound(winner === activePlayerRole);
           }
-          requestAnimationFrame(() => btnPlayAgain.focus({ preventScroll: true }));
+          requestAnimationFrame(() => safeFocus(btnPlayAgain));
         } else if (isMyTurn && (isNewMove || (lastRenderedWinner !== 0 && winner === 0))) {
           requestAnimationFrame(() => {
             if (!colButtons.includes(document.activeElement) || document.activeElement.disabled) {
@@ -2043,6 +2348,7 @@
         const boardStr = normalizeBoard(latestRoomData.board);
         if (getLowestEmptyRow(boardStr, col) === -1) return;
 
+        cancelDwell();
         isDropping = true;
         colButtons.forEach((b) => (b.disabled = true));
 
@@ -2105,6 +2411,7 @@
         if (!currentRoomRef || !latestRoomData || isBusy) return;
         if ((Number(latestRoomData.winner) || 0) === 0) return;
 
+        cancelDwell();
         isBusy = true;
         btnPlayAgain.disabled = true;
 
@@ -2392,7 +2699,7 @@
         if (leaveBtn.dataset.confirm !== "true") {
           leaveBtn.dataset.confirm = "true";
           leaveBtn.textContent = "Confirm Leave?";
-          leaveConfirmTimer = setTimeout(resetLeaveButton, 4000);
+          leaveConfirmTimer = setTimeout(resetLeaveButton, LEAVE_CONFIRM_TIMEOUT_MS);
           return;
         }
         resetLeaveButton();
